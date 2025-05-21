@@ -1,6 +1,7 @@
 import pygame
 import sys
 import random
+import math
 
 pygame.init()
 
@@ -29,10 +30,18 @@ catching = False
 # Fish
 class Fish:
     def __init__(self):
-        self.x = random.randint(60, WIDTH-60)
+        # Spawn from left or right
+        side = random.choice(['left', 'right'])
+        if side == 'left':
+            self.x = 0
+            self.dir = 1
+        else:
+            self.x = WIDTH
+            self.dir = -1
         self.y = random.randint(HEIGHT//2, HEIGHT-40)
-        self.dir = random.choice([-1, 1])
         self.speed = random.randint(1, 3)
+        self.swim_offset = random.randint(0, 100)  # For swim animation phase
+        self.swim_phase = 0
         # Add more variety: normal, big, shark, whale, jellyfish
         fish_type = random.choices(
             ['normal', 'big', 'shark', 'whale', 'jellyfish'],
@@ -58,17 +67,46 @@ class Fish:
             self.size = 6
             self.color = (200, 100, 255)
             self.type = 'jellyfish'
+
     def move(self):
         self.x += self.dir * self.speed
-        if self.x < 40 or self.x > WIDTH-40:
-            self.dir *= -1
+        self.swim_phase = (self.swim_phase + 1) % 60
+        # Remove fish if out of bounds (for respawn)
+        if self.x < -40 or self.x > WIDTH + 40:
+            fishes.remove(self)
+            fishes.append(Fish())
+            return
         if self.type == 'jellyfish':
             # Jellyfish float up and down
             self.y += random.choice([-1, 0, 1])
-            if self.y < HEIGHT//2:
-                self.y = HEIGHT//2
-            if self.y > HEIGHT-40:
-                self.y = HEIGHT-40
+            # Swim towards the hook on both x and y if bait is in water
+            if bait_dropped or catching:
+                dx = line_x - self.x
+                dy = line_y - self.y
+                if abs(dx) > 1:
+                    self.x += 1 if dx > 0 else -1
+                if abs(dy) > 1:
+                    self.y += 1 if dy > 0 else -1
+            # Respect vertical borders
+            if self.y < HEIGHT/2:
+                self.y = HEIGHT/2
+            if self.y > HEIGHT - CELL*2:
+                self.y = HEIGHT - CELL*2
+        else:
+            # More balanced vertical movement: less bias to go down
+            swim_pattern = random.choices([-2, -1, 0, 1, 2], weights=[1, 2, 4, 2, 1])[0]
+            wave = int(2 * math.sin((self.swim_phase + self.swim_offset) * 0.15))
+            self.y += swim_pattern + wave
+            # Respect vertical borders
+            if self.y > HEIGHT - CELL:
+                self.y = HEIGHT - CELL
+            if self.y < HEIGHT/2:
+                self.y = HEIGHT/2
+        # Remove fish if out of bounds (for respawn)
+        if self.x < -40 or self.x > WIDTH + 40:
+            fishes.remove(self)
+            fishes.append(Fish())
+
     def draw(self, surf):
         if self.type == 'jellyfish':
             # Draw jellyfish: head (ellipse) and tentacles
@@ -76,15 +114,45 @@ class Fish:
             for t in range(3):
                 pygame.draw.line(surf, self.color, (self.x+CELL+t*CELL//2, self.y+CELL*2), (self.x+CELL+t*CELL//2, self.y+CELL*3), 2)
         else:
+            # More detailed pixel art fish
+            # Body main
             for i in range(self.size):
                 pygame.draw.rect(surf, self.color, (self.x + i*self.dir*CELL, self.y, CELL, CELL))
-            pygame.draw.rect(surf, self.color, (self.x - self.dir*CELL, self.y + CELL//2, CELL, CELL//2))
+            # Tail (animated, triangle)
+            tail_phase = int(2 * math.sin((self.swim_phase + self.swim_offset) * 0.2))
+            tail_points = [
+                (self.x - self.dir*CELL, self.y + CELL//2 + tail_phase),
+                (self.x - self.dir*CELL, self.y + CELL + tail_phase),
+                (self.x - self.dir*CELL*2, self.y + CELL//2 + tail_phase//2)
+            ]
+            pygame.draw.polygon(surf, self.color, tail_points)
+            # Eye (2x2 px)
+            eye_x = int(self.x + (self.size-1)*self.dir*CELL + (CELL//2 if self.dir > 0 else CELL//4))
+            eye_y = int(self.y + CELL//3)
+            pygame.draw.rect(surf, (0,0,0), (eye_x, eye_y, 2, 2))
+            # Fins (pixel art, 2-5 px)
+            fin_color = (min(self.color[0]+40,255), min(self.color[1]+40,255), min(self.color[2]+40,255))
+            for f in range(2, self.size-1, 2):
+                pygame.draw.polygon(surf, fin_color, [
+                    (self.x + f*self.dir*CELL, self.y + CELL//2),
+                    (self.x + f*self.dir*CELL + self.dir*2, self.y + CELL//2 + 4),
+                    (self.x + f*self.dir*CELL, self.y + CELL//2 + 6)
+                ])
+            # Special details
             if self.type == 'shark':
-                pygame.draw.polygon(surf, (100, 100, 100), [(self.x + 6*self.dir*CELL, self.y), (self.x + 8*self.dir*CELL, self.y-8), (self.x + 10*self.dir*CELL, self.y)])
-                pygame.draw.circle(surf, (0,0,0), (int(self.x + 10*self.dir*CELL), self.y+CELL//2), 2)
+                # Dorsal fin
+                pygame.draw.polygon(surf, (100, 100, 100), [
+                    (self.x + 6*self.dir*CELL, self.y),
+                    (self.x + 8*self.dir*CELL, self.y-8),
+                    (self.x + 10*self.dir*CELL, self.y)
+                ])
+                # Shark mouth (red, 3px)
+                pygame.draw.rect(surf, (200,0,0), (self.x + (self.size-1)*self.dir*CELL, self.y+CELL-2, 3, 2))
             elif self.type == 'whale':
-                pygame.draw.rect(surf, (80, 80, 200), (self.x - self.dir*CELL, self.y + CELL, CELL*3, CELL))
-                pygame.draw.circle(surf, (255,255,255), (int(self.x + 15*self.dir*CELL), self.y+CELL//2), 3)
+                # Whale belly (lighter blue, 4px)
+                pygame.draw.rect(surf, (120, 120, 255), (self.x + 2*self.dir*CELL, self.y + CELL, CELL*3, 4))
+                # Whale spout (white, 2px)
+                pygame.draw.rect(surf, (255,255,255), (self.x + (self.size-2)*self.dir*CELL, self.y-4, 2, 4))
 
 fishes = [Fish() for _ in range(10)]
 
@@ -124,11 +192,13 @@ def animate_catch(fish):
         curr_x = int(fx - t * (fx - boat_x))
         screen.fill(WATER)
         # Draw boat
-        pygame.draw.rect(screen, BOAT, (boat_x-24, boat_y, 48, 16))
-        pygame.draw.rect(screen, (80, 80, 80), (boat_x-8, boat_y-12, 16, 12))
-        # Draw line
-        pygame.draw.line(screen, LINE, (boat_x, boat_y+8), (curr_x, curr_y), 2)
-        pygame.draw.circle(screen, BAIT, (curr_x, curr_y), 5)
+        draw_boat()
+        # Draw line only up to the hook
+        pygame.draw.line(screen, LINE, (boat_x, boat_y-10), (curr_x, curr_y), 2)
+        # Draw only the hook (arc and line, no circle/dot)
+        pygame.draw.arc(screen, (80, 80, 120), (curr_x-6, curr_y-6, 12, 12), math.pi/2, 2*math.pi, 2)
+        pygame.draw.line(screen, (80, 80, 120), (curr_x, curr_y+6), (curr_x+3, curr_y+10), 2)
+        # Draw the caught fish
         fish_draw = Fish()
         fish_draw.x, fish_draw.y, fish_draw.size, fish_draw.color, fish_draw.type = curr_x, curr_y, fish.size, fish.color, fish.type
         fish_draw.draw(screen)
@@ -142,6 +212,25 @@ def animate_catch(fish):
         pygame.display.flip()
         clock.tick(60)
 
+def draw_boat():
+    # Draw a more detailed pixel art boat
+    # Hull
+    pygame.draw.rect(screen, (120, 70, 20), (boat_x-32, boat_y+8, 64, 16))
+    pygame.draw.polygon(screen, (100, 60, 10), [
+        (boat_x-32, boat_y+24), (boat_x+32, boat_y+24), (boat_x+24, boat_y+16), (boat_x-24, boat_y+16)
+    ])
+    # Deck
+    pygame.draw.rect(screen, (180, 120, 60), (boat_x-24, boat_y, 48, 12))
+    # Mast
+    pygame.draw.rect(screen, (80, 80, 80), (boat_x-2, boat_y-28, 4, 28))
+    # Sail
+    pygame.draw.polygon(screen, (255, 255, 255), [
+        (boat_x, boat_y-28), (boat_x+18, boat_y-10), (boat_x, boat_y-10)
+    ])
+    # Cabin
+    pygame.draw.rect(screen, (200, 200, 200), (boat_x-10, boat_y+2, 20, 8))
+    # Draw the hook (detailed)
+    
 def game_loop():
     global bait_dropped, catching, score, line_x, line_y
     reset_bait()
@@ -162,11 +251,29 @@ def game_loop():
                 line_y += 8
             # Check for catch while bait is in water
             for fish in fishes:
-                if abs(fish.x - line_x) < 16 and abs(fish.y - line_y) < 16:
+                # Use a larger collision box for big fish
+                if fish.type == 'whale':
+                    hitbox = pygame.Rect(fish.x, fish.y, CELL*fish.size, CELL*2)
+                elif fish.type == 'shark' or fish.type == 'big':
+                    hitbox = pygame.Rect(fish.x, fish.y, CELL*fish.size, CELL*1.5)
+                elif fish.type == 'jellyfish':
+                    hitbox = pygame.Rect(fish.x, fish.y, CELL*2, CELL*2)
+                else:
+                    hitbox = pygame.Rect(fish.x, fish.y, CELL*fish.size, CELL)
+                bait_rect = pygame.Rect(line_x-4, line_y-4, 8, 8)
+                if hitbox.colliderect(bait_rect):
                     if fish.type == 'jellyfish':
                         score -= 10
                     else:
-                        score += 1
+                        # Reward: 1 for normal, 2 for big, 3 for shark, 5 for whale
+                        reward = 1
+                        if fish.type == 'big':
+                            reward = 2
+                        elif fish.type == 'shark':
+                            reward = 3
+                        elif fish.type == 'whale':
+                            reward = 5
+                        score += reward
                     fishes.remove(fish)
                     animate_catch(fish)
                     fishes.append(Fish())
@@ -177,11 +284,27 @@ def game_loop():
         else:
             if catching:
                 for fish in fishes:
-                    if abs(fish.x - line_x) < 16 and abs(fish.y - line_y) < 16:
+                    if fish.type == 'whale':
+                        hitbox = pygame.Rect(fish.x, fish.y, CELL*fish.size, CELL*2)
+                    elif fish.type == 'shark' or fish.type == 'big':
+                        hitbox = pygame.Rect(fish.x, fish.y, CELL*fish.size, CELL*1.5)
+                    elif fish.type == 'jellyfish':
+                        hitbox = pygame.Rect(fish.x, fish.y, CELL*2, CELL*2)
+                    else:
+                        hitbox = pygame.Rect(fish.x, fish.y, CELL*fish.size, CELL)
+                    bait_rect = pygame.Rect(line_x-4, line_y-4, 8, 8)
+                    if hitbox.colliderect(bait_rect):
                         if fish.type == 'jellyfish':
                             score -= 10
                         else:
-                            score += 1
+                            reward = 1
+                            if fish.type == 'big':
+                                reward = 2
+                            elif fish.type == 'shark':
+                                reward = 3
+                            elif fish.type == 'whale':
+                                reward = 5
+                            score += reward
                         fishes.remove(fish)
                         animate_catch(fish)
                         fishes.append(Fish())
@@ -193,12 +316,10 @@ def game_loop():
         # Draw
         screen.fill(WATER)
         # Draw boat
-        pygame.draw.rect(screen, BOAT, (boat_x-24, boat_y, 48, 16))
-        pygame.draw.rect(screen, (80, 80, 80), (boat_x-8, boat_y-12, 16, 12))  # mast
+        draw_boat()
         # Draw line
         if bait_dropped or catching:
             pygame.draw.line(screen, LINE, (boat_x, boat_y+8), (line_x, line_y), 2)
-            pygame.draw.circle(screen, BAIT, (line_x, line_y), 5)
         # Draw fish
         for fish in fishes:
             fish.draw(screen)
