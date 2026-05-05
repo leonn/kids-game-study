@@ -1,4 +1,11 @@
-import pygame
+try:
+    import pygame
+except Exception:
+    print("pygame is required to run this script. Install with: pip install pygame")
+    if __name__ == "__main__":
+        raise SystemExit(1)
+    else:
+        pygame = None
 import sys
 import random
 

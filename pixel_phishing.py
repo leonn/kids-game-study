@@ -1,4 +1,11 @@
-import pygame
+try:
+    import pygame
+except Exception:
+    print("pygame is required to run this script. Install with: pip install pygame")
+    if __name__ == "__main__":
+        raise SystemExit(1)
+    else:
+        pygame = None
 import sys
 import random
 import math
@@ -184,7 +191,7 @@ def main_menu():
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
                 return
 
-DEBUG = True  # Debug mode toggle
+DEBUG = False  # Debug mode toggle
 
 def draw_hook(surf, x, y):
     """Draws the fishing hook (arc and line) at (x, y)."""
