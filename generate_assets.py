@@ -43,14 +43,19 @@ def draw_goku(surf, trans):
     h_c = get_hair_color('Goku', trans)
     h_s = (max(0, h_c[0]-50), max(0, h_c[1]-50), max(0, h_c[2]-50))
     
-    # Hair Silhouette
+    # Accurate Hair Silhouette based on gokusample.png
     if trans == 'SSJ3':
-        pygame.draw.polygon(surf, h_c, [(10,2), (30,2), (35,35), (20,38), (5,35)]) # Long hair
+        pygame.draw.polygon(surf, h_c, [(10,2), (30,2), (38,38), (20,40), (2,38)]) 
     else:
-        # Standard spiky hair
-        for p in [(12,0,16,18), (8,5,8,8), (24,5,8,8), (4,10,10,8), (26,10,10,8)]:
-            pygame.draw.rect(surf, h_c, p)
-            pygame.draw.rect(surf, h_s, (p[0], p[1], 2, p[3])) # Shading
+        # Complex polygon for iconic spiky hair
+        points = [
+            (20, 0), (28, 2), (35, 5), (32, 10), (38, 12), (34, 18), 
+            (38, 22), (25, 22), (15, 22), (2, 22), (6, 18), (2, 12), 
+            (8, 10), (5, 5), (12, 2)
+        ]
+        pygame.draw.polygon(surf, h_c, points)
+        # Add a few internal spikes for depth
+        pygame.draw.polygon(surf, h_s, [(18, 5), (22, 5), (20, 15)])
 
     # Face
     pygame.draw.rect(surf, P['skin'], (15, 12, 10, 10))
