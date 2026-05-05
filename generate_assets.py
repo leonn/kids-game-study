@@ -12,7 +12,7 @@ TRANSFORMATIONS = [
     'Base', 'SSJ', 'SSJ2', 'SSJ3', 'SSJ4', 'God', 'Blue', 'Rose'
 ]
 
-# Refined DBZ Palette
+# High Detail DBZ Palette
 P = {
     'skin': (255, 219, 172), 'skin_s': (224, 172, 105),
     'orange': (255, 100, 0), 'orange_s': (180, 50, 0),
@@ -43,28 +43,49 @@ def get_hair_color(name, trans):
     if trans == 'Rose': return P['rose_hair']
     return P['black']
 
-def draw_body(surf, state, frame, skin_color=P['skin'], clothing_color=P['orange'], clothing_s=P['orange_s'], undershirt=P['blue'], boots=P['blue_s']):
-    # Dynamic offsets for animations
+def draw_detailed_goku_body(surf, state, frame, clothing=P['orange'], clothing_s=P['orange_s'], undershirt=P['blue'], belt=P['blue_s']):
     breathe = 1 if (state == 'idle' and frame == 1) else 0
-    attack_off = 5 if state == 'attack' else 0
-    damage_off = -2 if state == 'damage' else 0
-
+    
     # Torso
-    pygame.draw.rect(surf, clothing_color, (10, 22 + breathe, 20, 14 - breathe))
+    pygame.draw.rect(surf, clothing, (10, 22 + breathe, 20, 14 - breathe))
     pygame.draw.rect(surf, clothing_s, (10, 32, 20, 4))
     pygame.draw.polygon(surf, undershirt, [(14, 22 + breathe), (26, 22 + breathe), (20, 28 + breathe)]) 
-    
+    pygame.draw.rect(surf, belt, (10, 30 + breathe, 20, 2)) # Belt
+
     # Arms
     if state == 'attack':
-        pygame.draw.rect(surf, skin_color, (25, 24, 15, 6)) # Punching arm
-        pygame.draw.rect(surf, skin_color, (6, 24, 4, 10))
+        pygame.draw.rect(surf, P['skin'], (25, 24, 15, 6)) # Punching arm
+        pygame.draw.rect(surf, undershirt, (35, 24, 3, 6)) # Wristband on punching arm
+        pygame.draw.rect(surf, P['skin'], (6, 24, 4, 10))
+    elif state == 'defense':
+        pygame.draw.rect(surf, P['skin'], (12, 18, 6, 12))
+        pygame.draw.rect(surf, P['skin'], (22, 18, 6, 12))
+        pygame.draw.rect(surf, undershirt, (12, 26, 6, 3)) # Wristbands
+        pygame.draw.rect(surf, undershirt, (22, 26, 6, 3))
     else:
-        pygame.draw.rect(surf, skin_color, (6, 24 + breathe, 4, 10))
-        pygame.draw.rect(surf, skin_color, (30, 24 + breathe, 4, 10))
+        pygame.draw.rect(surf, P['skin'], (6, 24 + breathe, 4, 10))
+        pygame.draw.rect(surf, P['skin'], (30, 24 + breathe, 4, 10))
+        pygame.draw.rect(surf, undershirt, (6, 32 + breathe, 4, 2)) # Wristbands
+        pygame.draw.rect(surf, undershirt, (30, 32 + breathe, 4, 2))
 
     # Legs
-    pygame.draw.rect(surf, boots, (12, 36, 6, 4))
-    pygame.draw.rect(surf, boots, (22, 36, 6, 4))
+    pygame.draw.rect(surf, P['blue_s'], (12, 36, 6, 4))
+    pygame.draw.rect(surf, P['blue_s'], (22, 36, 6, 4))
+
+def draw_detailed_face(surf, off_y, trans, state):
+    pygame.draw.rect(surf, P['skin'], (15, 12 + off_y, 10, 10))
+    pygame.draw.rect(surf, P['skin_s'], (15, 20 + off_y, 10, 2)) # Face shading
+    
+    if state == 'damage':
+        pygame.draw.line(surf, (0,0,0), (17, 15+off_y), (19, 17+off_y), 1)
+        pygame.draw.line(surf, (0,0,0), (21, 15+off_y), (23, 17+off_y), 1)
+    else:
+        e_c = (0,0,0) if trans == 'Base' else P['aura_cyan']
+        if trans == 'Rose': e_c = (150, 0, 150)
+        pygame.draw.rect(surf, (255,255,255), (17, 15+off_y, 2, 2))
+        pygame.draw.rect(surf, (255,255,255), (21, 15+off_y, 2, 2))
+        pygame.draw.rect(surf, e_c, (17, 15+off_y, 1, 1))
+        pygame.draw.rect(surf, e_c, (21, 15+off_y, 1, 1))
 
 def draw_goku(surf, trans, state, frame):
     h_c = get_hair_color('Goku', trans)
@@ -85,37 +106,23 @@ def draw_goku(surf, trans, state, frame):
     else:
         points = [(20, 0+off_y), (28, 2+off_y), (35, 5+off_y), (32, 10+off_y), (38, 12+off_y), (34, 18+off_y), (38, 22+off_y), (25, 22+off_y), (15, 22+off_y), (2, 22+off_y), (6, 18+off_y), (2, 12+off_y), (8, 10+off_y), (5, 5+off_y), (12, 2+off_y)]
         pygame.draw.polygon(surf, h_c, points)
+        pygame.draw.polygon(surf, h_s, [(18, 5+off_y), (22, 5+off_y), (20, 15+off_y)]) # Detail
 
-    # Face
-    pygame.draw.rect(surf, P['skin'], (15, 12+off_y, 10, 10))
-    if state == 'damage':
-        pygame.draw.line(surf, (0,0,0), (17, 15+off_y), (19, 17+off_y), 1)
-        pygame.draw.line(surf, (0,0,0), (21, 15+off_y), (23, 17+off_y), 1)
-    else:
-        e_c = (0,0,0) if trans == 'Base' else P['aura_cyan']
-        pygame.draw.rect(surf, (255,255,255), (17, 15+off_y, 2, 2))
-        pygame.draw.rect(surf, (255,255,255), (21, 15+off_y, 2, 2))
-        pygame.draw.rect(surf, e_c, (17, 15+off_y, 1, 1))
-        pygame.draw.rect(surf, e_c, (21, 15+off_y, 1, 1))
-
-    draw_body(surf, state, frame)
+    draw_detailed_face(surf, off_y, trans, state)
+    draw_detailed_goku_body(surf, state, frame)
 
 def draw_vegeta(surf, trans, state, frame):
     h_c = get_hair_color('Vegeta', trans)
     off_y = 1 if (state == 'idle' and frame == 1) else 0
     if state == 'damage': off_y = -2
 
-    # Hair (Tall upward spikes - sharper for SSJ)
+    # Hair
     if trans == 'Base':
         pygame.draw.rect(surf, h_c, (14, 0+off_y, 12, 16))
         for p in [(10,4+off_y,6,12), (24,4+off_y,6,12), (15,-2+off_y,10,6)]:
             pygame.draw.rect(surf, h_c, p)
     else:
-        # Taller and more "flame-like" for SSJ/Blue
-        points = [
-            (20, 18+off_y), (10, 10+off_y), (6, -4+off_y), (14, 2+off_y), 
-            (20, -6+off_y), (26, 2+off_y), (34, -4+off_y), (30, 10+off_y)
-        ]
+        points = [(20, 18+off_y), (10, 10+off_y), (6, -4+off_y), (14, 2+off_y), (20, -6+off_y), (26, 2+off_y), (34, -4+off_y), (30, 10+off_y)]
         pygame.draw.polygon(surf, h_c, points)
 
     # Face
@@ -125,11 +132,14 @@ def draw_vegeta(surf, trans, state, frame):
     # Body (Armor)
     breathe = 1 if (state == 'idle' and frame == 1) else 0
     pygame.draw.rect(surf, P['blue'], (10, 24 + breathe, 20, 12 - breathe))
-    pygame.draw.rect(surf, P['white'], (12, 24 + breathe, 16, 10 - breathe))
-    pygame.draw.rect(surf, P['yellow_armor'], (14, 26 + breathe, 12, 6 - breathe))
+    pygame.draw.rect(surf, P['white'], (12, 24 + breathe, 16, 10 - breathe)) # Chest plate
+    pygame.draw.rect(surf, P['yellow_armor'], (14, 26 + breathe, 12, 6 - breathe)) # Ribs
     
     if state == 'attack':
-        pygame.draw.rect(surf, P['white'], (25, 24, 15, 5)) # Glove punch
+        pygame.draw.rect(surf, P['white'], (25, 24, 15, 6)) # Glove
+    elif state == 'defense':
+        pygame.draw.rect(surf, P['white'], (12, 16, 6, 12))
+        pygame.draw.rect(surf, P['white'], (22, 16, 6, 12))
     else:
         pygame.draw.rect(surf, P['white'], (5, 24 + breathe, 5, 10))
         pygame.draw.rect(surf, P['white'], (30, 24 + breathe, 5, 10))
@@ -143,11 +153,12 @@ def draw_vegito(surf, trans, state, frame):
     # Potara
     pygame.draw.circle(surf, (255, 255, 0), (14, 20+off_y), 1)
     pygame.draw.circle(surf, (255, 255, 0), (26, 20+off_y), 1)
-    # Vegito Colors
-    pygame.draw.rect(surf, P['blue'], (10, 22 + off_y, 20, 14))
-    pygame.draw.polygon(surf, P['orange'], [(14, 22 + off_y), (26, 22 + off_y), (20, 28 + off_y)])
-    for p in [(12, 36, 6, 4), (22, 36, 6, 4)]:
-        pygame.draw.rect(surf, P['white'], p)
+    # Vegito Colors (Blue Gi, Orange undershirt)
+    draw_detailed_goku_body(surf, state, frame, clothing=P['blue'], clothing_s=P['blue_s'], undershirt=P['orange'], belt=P['blue_s'])
+    # White gloves/boots
+    if state != 'attack' and state != 'defense':
+        pygame.draw.rect(surf, P['white'], (6, 24 + (1 if (state == 'idle' and frame == 1) else 0), 4, 10))
+        pygame.draw.rect(surf, P['white'], (30, 24 + (1 if (state == 'idle' and frame == 1) else 0), 4, 10))
 
 def draw_goku_black(surf, trans, state, frame):
     h_c = get_hair_color('Goku Black', trans)
@@ -158,21 +169,12 @@ def draw_goku_black(surf, trans, state, frame):
     points = [(20, 0+off_y), (28, 2+off_y), (35, 5+off_y), (32, 10+off_y), (38, 12+off_y), (34, 18+off_y), (38, 22+off_y), (25, 22+off_y), (15, 22+off_y), (2, 22+off_y), (6, 18+off_y), (2, 12+off_y), (8, 10+off_y), (5, 5+off_y), (12, 2+off_y)]
     pygame.draw.polygon(surf, h_c, points)
     
-    # Face
-    pygame.draw.rect(surf, P['skin'], (15, 12+off_y, 10, 10))
+    draw_detailed_face(surf, off_y, trans, state)
     pygame.draw.circle(surf, (150, 255, 0), (14, 18+off_y), 1) # Potara
     
-    # Body
-    breathe = 1 if (state == 'idle' and frame == 1) else 0
-    pygame.draw.rect(surf, P['dark_grey'], (10, 22 + breathe, 20, 14 - breathe))
-    pygame.draw.polygon(surf, (150, 0, 0), [(14, 22 + breathe), (26, 22 + breathe), (20, 28 + breathe)])
-    
-    if state == 'attack':
-        pygame.draw.rect(surf, P['skin'], (25, 24, 15, 6))
-    else:
-        pygame.draw.rect(surf, P['skin'], (6, 24 + breathe, 4, 10))
-        pygame.draw.rect(surf, P['skin'], (30, 24 + breathe, 4, 10))
-    
+    # Body (Grey/Black)
+    draw_detailed_goku_body(surf, state, frame, clothing=P['dark_grey'], clothing_s=P['black'], undershirt=(150, 0, 0), belt=(150,0,0))
+    # White boots
     pygame.draw.rect(surf, P['white'], (12, 36, 6, 4))
     pygame.draw.rect(surf, P['white'], (22, 36, 6, 4))
 
@@ -194,6 +196,8 @@ def draw_majin_buu(surf, trans, state, frame):
     # Arms
     if state == 'attack':
         pygame.draw.rect(surf, P['pink'], (28, 22, 12, 8))
+    elif state == 'defense':
+        pygame.draw.rect(surf, P['pink'], (12, 18, 16, 10))
     else:
         pygame.draw.rect(surf, P['pink'], (4, 22+breathe, 6, 12))
         pygame.draw.rect(surf, P['pink'], (30, 22+breathe, 6, 12))
@@ -227,9 +231,11 @@ def draw_piccolo(surf, trans, state, frame):
     # Arms
     if state == 'attack':
         pygame.draw.rect(surf, P['green'], (28, 22, 12, 6))
+    elif state == 'defense':
+        pygame.draw.rect(surf, P['white'], (8, 18, 24, 18))
     else:
         pygame.draw.rect(surf, P['green'], (7, 22+breathe, 4, 10))
-        pygame.draw.rect(surf, P['pink'], (8, 24+breathe, 2, 4))
+        pygame.draw.rect(surf, P['pink'], (8, 24+breathe, 2, 4)) # Muscle
         pygame.draw.rect(surf, P['green'], (29, 22+breathe, 4, 10))
         pygame.draw.rect(surf, P['pink'], (30, 24+breathe, 2, 4))
 
@@ -240,14 +246,17 @@ def draw_freeza(surf, trans, state, frame):
 
     # Head
     pygame.draw.ellipse(surf, P['white'], (16, 8+off_y, 8, 10))
-    pygame.draw.ellipse(surf, P['purple'], (18, 8+off_y, 4, 3)) 
+    pygame.draw.ellipse(surf, P['purple'], (18, 8+off_y, 4, 3)) # Head gem
     # Body
     pygame.draw.ellipse(surf, P['white'], (12, 18+breathe, 16, 18-breathe))
-    pygame.draw.ellipse(surf, P['purple'], (15, 22+breathe, 10, 8-breathe)) 
+    pygame.draw.ellipse(surf, P['purple'], (15, 22+breathe, 10, 8-breathe)) # Chest gem
     
     # Arms/Tail
     if state == 'attack':
         pygame.draw.rect(surf, P['white'], (28, 22, 10, 5))
+    elif state == 'defense':
+        pygame.draw.rect(surf, P['white'], (10, 16, 6, 12))
+        pygame.draw.rect(surf, P['white'], (24, 16, 6, 12))
     else:
         pygame.draw.circle(surf, P['purple'], (12, 20+breathe), 3)
         pygame.draw.circle(surf, P['purple'], (28, 20+breathe), 3)
@@ -274,37 +283,26 @@ def draw_dabura(surf, trans, state, frame):
     
     if state == 'attack':
         pygame.draw.rect(surf, (200, 0, 0), (28, 22, 12, 6))
+    elif state == 'defense':
+        pygame.draw.rect(surf, P['blue'], (6, 16, 28, 20)) # Cape shield
     else:
         pygame.draw.rect(surf, P['blue'], (8, 18+breathe, 4, 20)) 
         pygame.draw.rect(surf, P['blue'], (28, 18+breathe, 4, 20))
     
     # Face
-    e_c = (0,0,0)
-    pygame.draw.rect(surf, e_c, (18, 14+off_y, 1, 1))
-    pygame.draw.rect(surf, e_c, (22, 14+off_y, 1, 1))
+    pygame.draw.rect(surf, (0,0,0), (18, 14+off_y, 1, 1))
+    pygame.draw.rect(surf, (0,0,0), (22, 14+off_y, 1, 1))
 
 def save_sprites():
     chars = [
-        ('Goku', draw_goku),
-        ('Vegeta', draw_vegeta),
-        ('Vegito', draw_vegito),
-        ('Goku Black', draw_goku_black),
-        ('Majin Buu', draw_majin_buu),
-        ('Piccolo', draw_piccolo),
-        ('Freeza', draw_freeza),
-        ('Dabura', draw_dabura)
+        ('Goku', draw_goku), ('Vegeta', draw_vegeta), ('Vegito', draw_vegito),
+        ('Goku Black', draw_goku_black), ('Majin Buu', draw_majin_buu),
+        ('Piccolo', draw_piccolo), ('Freeza', draw_freeza), ('Dabura', draw_dabura)
     ]
-    
-    states = {
-        'idle': 2,
-        'attack': 1,
-        'damage': 1,
-        'fusion': 2
-    }
+    states = { 'idle': 2, 'attack': 1, 'damage': 1, 'fusion': 2, 'defense': 1 }
     
     for name, draw_func in chars:
         for trans in TRANSFORMATIONS:
-            # Restrictions on transformations
             if name in ['Goku', 'Vegeta', 'Vegito']:
                 if trans == 'Rose': continue
             elif name == 'Goku Black':
@@ -317,7 +315,6 @@ def save_sprites():
                     surf = pygame.Surface((40, 40), pygame.SRCALPHA)
                     draw_func(surf, trans, state, f)
                     
-                    # Fusion state effect (glow)
                     if state == 'fusion':
                         glow_color = (255, 255, 255, 100 if f == 0 else 200)
                         pygame.draw.circle(surf, glow_color, (20, 20), 18, 2)

@@ -54,7 +54,8 @@ ANIM_STATES = {
     'idle': 2,
     'attack': 1,
     'damage': 1,
-    'fusion': 2
+    'fusion': 2,
+    'defense': 1
 }
 
 # --- Character Class ---
@@ -67,6 +68,7 @@ class Fighter:
         self.vel_y = 0
         self.on_ground = True
         self.is_flying = False
+        self.is_defending = False
         self.health = MAX_HEALTH
         self.kamehamehas = []
         self.cooldown = 0
@@ -131,10 +133,30 @@ class Fighter:
             self.set_state('fusion', 60)
 
     def set_state(self, state, duration=0):
+        # Damage and Fusion have highest priority
+        if self.state in ['damage', 'fusion'] and self.state_timer > 0:
+            if state not in ['damage', 'fusion']:
+                return
+        
+        # Defense state is maintained by update() if is_defending is True
+        # but can be interrupted by Damage or Fusion
+        if self.state == 'defense' and state not in ['damage', 'fusion', 'idle']:
+            return
+
         self.state = state
         self.state_timer = duration
         self.frame = 0
         self.frame_timer = 0
+
+    def take_damage(self, amount, state_duration):
+        if self.is_defending:
+            amount *= 0.3
+            # Keep defense state if already in it
+            if self.state != 'defense':
+                self.set_state('defense', 5)
+        else:
+            self.set_state('damage', state_duration)
+        self.health -= amount
 
     def toggle_fly(self):
         self.is_flying = not self.is_flying
@@ -181,16 +203,17 @@ class Fighter:
             pygame.draw.ellipse(screen, color, k)
 
     def move(self, dx):
+        if self.is_defending: return # Can't move while defending
         self.rect.x += dx * self.facing
         self.rect.x = max(0, min(WIDTH - PLAYER_SIZE, self.rect.x))
 
     def fly(self, dy):
-        if self.is_flying:
+        if self.is_flying and not self.is_defending:
             self.rect.y += dy
             self.rect.y = max(0, min(HEIGHT - PLAYER_SIZE, self.rect.y))
 
     def jump(self):
-        if self.on_ground and not self.is_flying:
+        if self.on_ground and not self.is_flying and not self.is_defending:
             self.vel_y = -JUMP_POWER
             self.on_ground = False
 
@@ -205,9 +228,16 @@ class Fighter:
         else:
             self.on_ground = False
             
+        # Defense logic - persistent state
+        if self.is_defending:
+            if self.state != 'defense':
+                self.set_state('defense', 2)
+            else:
+                self.state_timer = 2 # Keep it alive as long as Z is held
+        
         # Animation updates
         self.frame_timer += 1
-        if self.frame_timer >= 10: # Animation speed
+        if self.frame_timer >= 10:
             self.frame_timer = 0
             max_frames = ANIM_STATES.get(self.state, 1)
             self.frame = (self.frame + 1) % max_frames
@@ -232,6 +262,7 @@ class Fighter:
         if self.punch_cooldown > 0: self.punch_cooldown -= 1
 
     def punch(self, opponent):
+        if self.is_defending: return
         mult = self.get_damage_mult()
         if self.punch_cooldown == 0:
             self.set_state('attack', 15)
@@ -241,12 +272,12 @@ class Fighter:
                 elif self.char['name'] == 'Vegeta': dmg = 12
                 elif self.char['name'] == 'Goku Black': dmg = 15
                 elif self.char['name'] == 'Vegito': dmg = 18
-                opponent.health -= dmg * mult
-                opponent.set_state('damage', 10)
+                opponent.take_damage(dmg * mult, 10)
                 if self.char['name'] == 'Majin Buu': self.health = min(MAX_HEALTH, self.health + 4)
             self.punch_cooldown = 20
 
     def kick(self, opponent):
+        if self.is_defending: return
         mult = self.get_damage_mult()
         if self.kick_cooldown == 0:
             self.set_state('attack', 20)
@@ -256,11 +287,11 @@ class Fighter:
                 elif self.char['name'] == 'Vegeta': dmg = 10; self.kick_cooldown = 10
                 elif self.char['name'] == 'Goku Black': dmg = 16
                 elif self.char['name'] == 'Vegito': dmg = 22
-                opponent.health -= dmg * mult
-                opponent.set_state('damage', 15)
+                opponent.take_damage(dmg * mult, 15)
             self.kick_cooldown = 30
 
     def kamehameha(self):
+        if self.is_defending: return
         if self.cooldown == 0:
             self.set_state('attack', 20)
             kx = self.rect.centerx + self.facing * PLAYER_SIZE//2
@@ -280,11 +311,11 @@ class Fighter:
                 elif self.char['name'] == 'Vegeta': dmg = 40
                 elif self.char['name'] == 'Goku Black': dmg = 35
                 elif self.char['name'] == 'Vegito': dmg = 50
-                opponent.health -= dmg * mult
-                opponent.set_state('damage', 20)
+                opponent.take_damage(dmg * mult, 20)
                 self.kamehamehas.remove(k)
 
     def special1(self, opponent):
+        if self.is_defending: return
         self.set_state('attack', 30)
         mult = self.get_damage_mult()
         color = self.color
@@ -301,15 +332,14 @@ class Fighter:
         elif self.char['name'] == 'Vegeta': dmg = 35
         elif self.char['name'] == 'Goku Black': dmg = 45
         elif self.char['name'] == 'Vegito': dmg = 60
-        opponent.health -= dmg * mult
-        opponent.set_state('damage', 30)
+        opponent.take_damage(dmg * mult, 30)
 
     def special2(self, opponent):
+        if self.is_defending: return
         self.set_state('attack', 20)
         mult = self.get_damage_mult()
         self.health = min(MAX_HEALTH, self.health + 10 * mult)
-        opponent.health -= 10 * mult
-        opponent.set_state('damage', 10)
+        opponent.take_damage(10 * mult, 10)
 
 def draw_health_bar(x, y, health, color):
     pygame.draw.rect(screen, (200,0,0), (x, y, 200, 20))
@@ -320,17 +350,20 @@ def char_select_menu():
     selected = 0
     selectable_chars = CHARACTERS[:7]
     
-    # Pre-load images for the menu
-    menu_images = []
+    # Pre-load animated idle frames for the menu
+    menu_animations = []
     for char in selectable_chars:
         name = char['name'].lower().replace(' ', '_')
-        path = f"assets/{name}_base.png"
-        if os.path.exists(path):
-            img = pygame.image.load(path).convert_alpha()
-        else:
-            img = pygame.Surface((80, 80))
-            img.fill(char['color'])
-        menu_images.append(img)
+        frames = []
+        for f in range(ANIM_STATES['idle']):
+            path = f"assets/{name}_base_idle_{f}.png"
+            if os.path.exists(path):
+                img = pygame.image.load(path).convert_alpha()
+            else:
+                img = pygame.Surface((80, 80))
+                img.fill(char['color'])
+            frames.append(img)
+        menu_animations.append(frames)
         
     cols = len(selectable_chars)
     cell_size = 100
@@ -339,6 +372,9 @@ def char_select_menu():
     
     while True:
         screen.fill((30, 30, 30))
+        
+        # Animation logic: toggle frame every 300ms
+        current_frame = (pygame.time.get_ticks() // 300) % ANIM_STATES['idle']
         
         # Title
         title = font.render('CHOOSE YOUR FIGHTER', True, (255, 255, 0))
@@ -353,12 +389,14 @@ def char_select_menu():
             if i == selected:
                 pygame.draw.rect(screen, (255, 255, 255), (x-5, y-5, 90, 90), 4)
                 
-            # Draw sprite
-            screen.blit(menu_images[i], (x, y))
+            # Draw animated sprite
+            char_frames = menu_animations[i]
+            screen.blit(char_frames[current_frame], (x, y))
             
         # Draw preview of selected character
         selected_char = selectable_chars[selected]
-        selected_img = menu_images[selected]
+        selected_frames = menu_animations[selected]
+        selected_img = selected_frames[current_frame]
         
         # Scale up image for preview (2x)
         preview_img = pygame.transform.scale(selected_img, (160, 160))
@@ -375,6 +413,7 @@ def char_select_menu():
         screen.blit(msg, (WIDTH // 2 - msg.get_width() // 2, HEIGHT - 40))
         
         pygame.display.flip()
+        clock.tick(60)
         
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -409,28 +448,32 @@ def main():
                     player.up_press_timer = 20
 
         keys = pygame.key.get_pressed()
-        if keys[pygame.K_LEFT]: player.facing = -1; player.move(PLAYER_SPEED)
-        if keys[pygame.K_RIGHT]: player.facing = 1; player.move(PLAYER_SPEED)
-        if keys[pygame.K_UP] and player.is_flying: player.fly(-FLY_SPEED)
-        if keys[pygame.K_DOWN] and player.is_flying: player.fly(FLY_SPEED)
-        if keys[pygame.K_k]: player.kick(ai)
-        if keys[pygame.K_f]: player.punch(ai)
-        if keys[pygame.K_d]: player.kamehameha()
-        if keys[pygame.K_q]: player.special1(ai)
-        if keys[pygame.K_e]: player.special2(ai)
+        player.is_defending = keys[pygame.K_z]
+
+        if not player.is_defending:
+            if keys[pygame.K_LEFT]: player.facing = -1; player.move(PLAYER_SPEED)
+            if keys[pygame.K_RIGHT]: player.facing = 1; player.move(PLAYER_SPEED)
+            if keys[pygame.K_UP] and player.is_flying: player.fly(-FLY_SPEED)
+            if keys[pygame.K_DOWN] and player.is_flying: player.fly(FLY_SPEED)
+            if keys[pygame.K_k]: player.kick(ai)
+            if keys[pygame.K_f]: player.punch(ai)
+            if keys[pygame.K_d]: player.kamehameha()
+            if keys[pygame.K_q]: player.special1(ai)
+            if keys[pygame.K_e]: player.special2(ai)
 
         if ai_timer == 0:
-            ai_action = random.choice(['move_left', 'move_right', 'jump', 'punch', 'kick', 'kamehameha', 'special1', 'special2', 'transform', 'idle', 'toggle_fly'])
-            if ai_action == 'move_left': ai.facing = -1; ai.move(PLAYER_SPEED)
-            elif ai_action == 'move_right': ai.facing = 1; ai.move(PLAYER_SPEED)
-            elif ai_action == 'jump': ai.jump()
-            elif ai_action == 'punch': ai.punch(player)
-            elif ai_action == 'kick': ai.kick(player)
-            elif ai_action == 'kamehameha': ai.kamehameha()
-            elif ai_action == 'special1': ai.special1(player)
-            elif ai_action == 'special2': ai.special2(player)
-            elif ai_action == 'transform': ai.transform()
-            elif ai_action == 'toggle_fly': ai.toggle_fly()
+            ai_action = random.choice(['move_left', 'move_right', 'jump', 'punch', 'kick', 'kamehameha', 'special1', 'special2', 'transform', 'idle', 'toggle_fly', 'defend'])
+            if ai_action == 'move_left': ai.facing = -1; ai.move(PLAYER_SPEED); ai.is_defending = False
+            elif ai_action == 'move_right': ai.facing = 1; ai.move(PLAYER_SPEED); ai.is_defending = False
+            elif ai_action == 'jump': ai.jump(); ai.is_defending = False
+            elif ai_action == 'punch': ai.punch(player); ai.is_defending = False
+            elif ai_action == 'kick': ai.kick(player); ai.is_defending = False
+            elif ai_action == 'kamehameha': ai.kamehameha(); ai.is_defending = False
+            elif ai_action == 'special1': ai.special1(player); ai.is_defending = False
+            elif ai_action == 'special2': ai.special2(player); ai.is_defending = False
+            elif ai_action == 'transform': ai.transform(); ai.is_defending = False
+            elif ai_action == 'toggle_fly': ai.toggle_fly(); ai.is_defending = False
+            elif ai_action == 'defend': ai.is_defending = True
             ai_timer = random.randint(10, 25)
         else: ai_timer -= 1
         
@@ -451,7 +494,7 @@ def main():
         screen.blit(font.render('VOCÊ', True, (255,255,255)), (50, 5))
         screen.blit(font.render('IA', True, (255,255,255)), (WIDTH-250, 5))
         
-        instr = font.render('W: Transf | A: Fuse | SPACE: Jump | UPx2: Fly', True, (50,50,50))
+        instr = font.render('W: Transf | A: Fuse | SPACE: Jump | UPx2: Fly | Z: Block', True, (50,50,50))
         screen.blit(instr, (WIDTH//2 - instr.get_width()//2, 10))
         instr2 = font.render('F: Punch | K: Kick | D: Kamehameha | Q/E: Special', True, (50,50,50))
         screen.blit(instr2, (WIDTH//2 - instr2.get_width()//2, 40))
