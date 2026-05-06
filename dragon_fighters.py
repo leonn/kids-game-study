@@ -12,7 +12,7 @@ import os
 
 # --- Game Setup ---
 pygame.init()
-WIDTH, HEIGHT = 900, 500
+WIDTH, HEIGHT = 1200, 720
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption('Dragon Fighters')
 clock = pygame.time.Clock()
@@ -39,6 +39,9 @@ TRANSFORMATIONS = [
     {'name': 'God', 'hair': (255, 50, 50), 'mult': 7.0},
     {'name': 'Blue', 'hair': (50, 150, 255), 'mult': 10.0},
     {'name': 'Rose', 'hair': (255, 100, 255), 'mult': 12.0},
+    {'name': 'SSJ3 Rose', 'hair': (255, 100, 255), 'mult': 15.0},
+    {'name': 'Golden', 'hair': None, 'mult': 11.0},
+    {'name': 'Black', 'hair': None, 'mult': 20.0},
 ]
 
 PLAYER_SIZE = 80
@@ -46,16 +49,37 @@ PLAYER_SPEED = 8
 FLY_SPEED = 6
 JUMP_POWER = 18
 GRAVITY = 1.2
-MAX_HEALTH = 120
-KAMEHAMEHA_SPEED = 18
+MAX_HEALTH = 1000
+KAMEHAMEHA_SPEED = 30
 KAMEHAMEHA_SIZE = (60, 30)
+
+class Explosion:
+    def __init__(self, x, y, color):
+        self.x = x
+        self.y = y
+        self.color = color
+        self.radius = 5
+        self.timer = 15
+
+    def update(self):
+        self.radius += 3
+        self.timer -= 1
+
+    def draw(self, screen):
+        if self.timer > 0:
+            alpha = max(0, self.timer * 15)
+            s = pygame.Surface((self.radius * 2, self.radius * 2), pygame.SRCALPHA)
+            pygame.draw.circle(s, (*self.color, alpha), (self.radius, self.radius), self.radius)
+            pygame.draw.circle(s, (255, 255, 255, alpha), (self.radius, self.radius), self.radius // 2)
+            screen.blit(s, (self.x - self.radius, self.y - self.radius))
 
 ANIM_STATES = {
     'idle': 2,
     'attack': 1,
     'damage': 1,
     'fusion': 2,
-    'defense': 1
+    'defense': 1,
+    'charge': 2
 }
 
 # --- Character Class ---
@@ -69,8 +93,13 @@ class Fighter:
         self.on_ground = True
         self.is_flying = False
         self.is_defending = False
+        self.is_charging = False
         self.health = MAX_HEALTH
-        self.kamehamehas = []
+        self.ki = 0
+        self.max_ki = 100
+        self.beam_timer = 0
+        self.beam_width = 0
+        self.beam_stopped = False
         self.cooldown = 0
         self.kick_cooldown = 0
         self.punch_cooldown = 0
@@ -88,15 +117,27 @@ class Fighter:
         
         self.load_sprites()
 
+    def get_beam_rect(self):
+        if self.beam_timer <= 0: return None
+        beam_y = self.rect.centery - 20
+        if self.facing == 1:
+            w = min(self.beam_width, WIDTH - self.rect.centerx)
+            return pygame.Rect(self.rect.centerx, beam_y, w, 40)
+        else:
+            w = min(self.beam_width, self.rect.centerx)
+            return pygame.Rect(self.rect.centerx - w, beam_y, w, 40)
+
     def load_sprites(self):
         name = self.char['name'].lower().replace(' ', '_')
         for i, t in enumerate(TRANSFORMATIONS):
-            t_name = t['name'].lower()
+            t_name = t['name'].lower().replace(' ', '_')
             if self.char['name'] == 'Goku Black':
-                if t_name not in ['base', 'rose']: continue
+                if t_name not in ['base', 'rose', 'ssj3_rose']: continue
+            elif self.char['name'] == 'Freeza':
+                if t_name not in ['base', 'golden', 'black']: continue
             elif self.char['name'] not in ['Goku', 'Vegeta', 'Vegito'] and t_name != 'base':
                 continue
-            if self.char['name'] in ['Goku', 'Vegeta', 'Vegito'] and t_name == 'rose':
+            if self.char['name'] in ['Goku', 'Vegeta', 'Vegito'] and t_name in ['rose', 'ssj3_rose']:
                 continue
             
             for state, frames in ANIM_STATES.items():
@@ -115,10 +156,24 @@ class Fighter:
     def transform(self):
         if self.char['name'] == 'Goku Black':
             if self.trans_level == 0:
-                self.trans_level = 7
-                self.health = min(MAX_HEALTH, self.health + 20)
+                self.trans_level = 7 # Rose
+                self.health = min(MAX_HEALTH, self.health + 100)
+                self.set_state('fusion', 30)
+            elif self.trans_level == 7:
+                self.trans_level = 8 # SSJ3 Rose
+                self.health = min(MAX_HEALTH, self.health + 200)
+                self.set_state('fusion', 40)
+        elif self.char['name'] == 'Freeza':
+            if self.trans_level == 0:
+                self.trans_level = 9 # Golden (Check TRANSFORMATIONS index)
+                self.health = min(MAX_HEALTH, self.health + 150)
+                self.set_state('fusion', 30)
+            elif self.trans_level == 9:
+                self.trans_level = 10 # Black
+                self.health = min(MAX_HEALTH, self.health + 400)
+                self.set_state('fusion', 50)
         elif self.char['name'] in ['Goku', 'Vegeta', 'Vegito']:
-            if self.trans_level < len(TRANSFORMATIONS) - 2:
+            if self.trans_level < 6: # Stop at Blue (index 6)
                 self.trans_level += 1
                 self.health = min(MAX_HEALTH, self.health + 10)
 
@@ -163,6 +218,12 @@ class Fighter:
         if not self.is_flying:
             self.vel_y = 0
 
+    def charge(self):
+        if self.on_ground:
+            self.is_charging = True
+            self.set_state('charge', 2)
+            self.ki = min(self.max_ki, self.ki + 0.8)
+
     def draw(self):
         t_name = TRANSFORMATIONS[self.trans_level]['name'].lower()
         sprite = self.sprite_cache.get((t_name, self.state, self.frame))
@@ -178,14 +239,17 @@ class Fighter:
             pygame.draw.rect(screen, self.color, self.rect)
         
         # Aura
-        if self.trans_level > 0:
+        if self.trans_level > 0 or self.is_charging:
             h_color = TRANSFORMATIONS[self.trans_level]['hair']
             if not h_color: h_color = (255, 255, 255)
-            for i in range(3):
+            aura_count = 5 if self.is_charging else 3
+            for i in range(aura_count):
                 offset = (pygame.time.get_ticks() // 100 + i * 5) % 15
+                if self.is_charging: offset += random.randint(0, 10)
                 aura_rect = self.rect.inflate(10 + offset, 10 + offset)
                 aura_surf = pygame.Surface((aura_rect.width, aura_rect.height), pygame.SRCALPHA)
                 alpha = 150 - offset * 8
+                if self.is_charging: alpha = min(255, alpha + 50)
                 pygame.draw.ellipse(aura_surf, (*h_color, alpha), (0,0, aura_rect.width, aura_rect.height), 2)
                 screen.blit(aura_surf, (aura_rect.x, aura_rect.y))
 
@@ -196,11 +260,32 @@ class Fighter:
         name_text = font.render(display_name, True, (255,255,255))
         screen.blit(name_text, (self.rect.x, self.rect.y - 28))
         
-        # Kamehamehas
-        for k in self.kamehamehas:
+        # Kamehameha Stream
+        beam_rect = self.get_beam_rect()
+        if beam_rect:
             color = (0, 200, 255)
-            if self.char['name'] == 'Goku Black': color = (150, 0, 150)
-            pygame.draw.ellipse(screen, color, k)
+            core_color = (255, 255, 255)
+            if self.char['name'] == 'Goku Black': 
+                color = (150, 0, 150)
+                core_color = (255, 200, 255)
+            
+            pulse = (pygame.time.get_ticks() // 20) % 15
+            if self.facing == 1:
+                head_pos = (beam_rect.right, beam_rect.centery)
+            else:
+                head_pos = (beam_rect.left, beam_rect.centery)
+            
+            # Draw outer beam
+            pygame.draw.rect(screen, color, beam_rect.inflate(0, pulse))
+            # Draw inner core
+            pygame.draw.rect(screen, core_color, beam_rect.inflate(0, -15))
+            
+            # Powerball head
+            pygame.draw.circle(screen, color, head_pos, 30 + pulse)
+            pygame.draw.circle(screen, core_color, head_pos, 15 + pulse // 2)
+            
+            # Optional extra glow
+            pygame.draw.rect(screen, (255, 255, 255), beam_rect.inflate(0, pulse//2), 1)
 
     def move(self, dx):
         if self.is_defending: return # Can't move while defending
@@ -253,10 +338,16 @@ class Fighter:
         else:
             self.up_press_count = 0
 
+        # Beam updates
+        if self.beam_timer > 0:
+            self.beam_timer -= 1
+            if not self.beam_stopped:
+                self.beam_width += KAMEHAMEHA_SPEED
+        else:
+            self.beam_width = 0
+            self.beam_stopped = False
+
         # Cooldowns
-        for k in self.kamehamehas:
-            k.x += KAMEHAMEHA_SPEED * self.facing
-        self.kamehamehas = [k for k in self.kamehamehas if 0 <= k.x <= WIDTH]
         if self.cooldown > 0: self.cooldown -= 1
         if self.kick_cooldown > 0: self.kick_cooldown -= 1
         if self.punch_cooldown > 0: self.punch_cooldown -= 1
@@ -292,32 +383,45 @@ class Fighter:
 
     def kamehameha(self):
         if self.is_defending: return
-        if self.cooldown == 0:
-            self.set_state('attack', 20)
-            kx = self.rect.centerx + self.facing * PLAYER_SIZE//2
-            ky = self.rect.centery
-            k = pygame.Rect(kx, ky, *KAMEHAMEHA_SIZE)
-            self.kamehamehas.append(k)
-            self.cooldown = 50
-            if self.char['name'] == 'Goku': self.cooldown = 40
-            elif self.char['name'] == 'Vegito': self.cooldown = 35
+        if self.cooldown == 0 and self.ki >= 10:
+            self.set_state('attack', 30)
+            self.beam_timer = 40
+            self.beam_width = 0
+            self.beam_stopped = False
+            self.cooldown = 70
+            if self.char['name'] == 'Goku': self.cooldown = 60
+            elif self.char['name'] == 'Vegito': self.cooldown = 50
+            # Consumes some ki but damage scales with current ki
+            self.current_ki_mult = 1.0 + (self.ki / 100.0) 
+            self.ki = max(0, self.ki - 10)
 
-    def kamehameha_hit(self, opponent):
-        mult = self.get_damage_mult()
-        for k in self.kamehamehas[:]:
-            if k.colliderect(opponent.rect):
-                dmg = 25
-                if self.char['name'] == 'Goku': dmg = 30
-                elif self.char['name'] == 'Vegeta': dmg = 40
-                elif self.char['name'] == 'Goku Black': dmg = 35
-                elif self.char['name'] == 'Vegito': dmg = 50
-                opponent.take_damage(dmg * mult, 20)
-                self.kamehamehas.remove(k)
+    def kamehameha_hit(self, opponent, explosions):
+        beam_rect = self.get_beam_rect()
+        if beam_rect:
+            mult = self.get_damage_mult() * getattr(self, 'current_ki_mult', 1.0)
+            
+            if beam_rect.colliderect(opponent.rect):
+                self.beam_stopped = True
+                # Damage every 4 frames of the stream
+                if self.beam_timer % 4 == 0:
+                    dmg = 8 # Lower per-tick damage since it hits more often
+                    if self.char['name'] == 'Goku': dmg = 10
+                    elif self.char['name'] == 'Vegeta': dmg = 12
+                    elif self.char['name'] == 'Goku Black': dmg = 11
+                    elif self.char['name'] == 'Vegito': dmg = 15
+                    opponent.take_damage(dmg * mult, 8)
+                    # Spawn impact explosion
+                    explosions.append(Explosion(opponent.rect.centerx, opponent.rect.centery, self.color))
 
     def special1(self, opponent):
         if self.is_defending: return
+        if self.ki < 30: return
+        
+        ki_boost = self.ki / 30.0 # Multiplier based on current Ki
+        self.ki = 0 # Consumes all Ki
+        
         self.set_state('attack', 30)
-        mult = self.get_damage_mult()
+        mult = self.get_damage_mult() * ki_boost
         color = self.color
         if self.char['name'] == 'Goku Black': color = (200, 0, 200)
         elif self.char['name'] == 'Vegito': color = (0, 255, 255)
@@ -336,8 +440,13 @@ class Fighter:
 
     def special2(self, opponent):
         if self.is_defending: return
+        if self.ki < 30: return
+        
+        ki_boost = self.ki / 30.0
+        self.ki = 0
+        
         self.set_state('attack', 20)
-        mult = self.get_damage_mult()
+        mult = self.get_damage_mult() * ki_boost
         self.health = min(MAX_HEALTH, self.health + 10 * mult)
         opponent.take_damage(10 * mult, 10)
 
@@ -345,6 +454,11 @@ def draw_health_bar(x, y, health, color):
     pygame.draw.rect(screen, (200,0,0), (x, y, 200, 20))
     pygame.draw.rect(screen, color, (x, y, max(0, int(200*health/MAX_HEALTH)), 20))
     pygame.draw.rect(screen, (255,255,255), (x, y, 200, 20), 2)
+
+def draw_ki_bar(x, y, ki):
+    pygame.draw.rect(screen, (50,50,50), (x, y, 150, 12))
+    pygame.draw.rect(screen, (0, 200, 255), (x, y, max(0, int(150*ki/100)), 12))
+    pygame.draw.rect(screen, (255,255,255), (x, y, 150, 12), 1)
 
 def char_select_menu():
     selected = 0
@@ -433,6 +547,7 @@ def main():
     ai = Fighter(WIDTH-180, HEIGHT-PLAYER_SIZE, CHARACTERS[ai_idx], -1)
     ai_timer = 0
     winner = None
+    explosions = []
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -449,8 +564,11 @@ def main():
 
         keys = pygame.key.get_pressed()
         player.is_defending = keys[pygame.K_z]
+        player.is_charging = keys[pygame.K_c]
 
-        if not player.is_defending:
+        if player.is_charging:
+            player.charge()
+        elif not player.is_defending:
             if keys[pygame.K_LEFT]: player.facing = -1; player.move(PLAYER_SPEED)
             if keys[pygame.K_RIGHT]: player.facing = 1; player.move(PLAYER_SPEED)
             if keys[pygame.K_UP] and player.is_flying: player.fly(-FLY_SPEED)
@@ -462,20 +580,24 @@ def main():
             if keys[pygame.K_e]: player.special2(ai)
 
         if ai_timer == 0:
-            ai_action = random.choice(['move_left', 'move_right', 'jump', 'punch', 'kick', 'kamehameha', 'special1', 'special2', 'transform', 'idle', 'toggle_fly', 'defend'])
-            if ai_action == 'move_left': ai.facing = -1; ai.move(PLAYER_SPEED); ai.is_defending = False
-            elif ai_action == 'move_right': ai.facing = 1; ai.move(PLAYER_SPEED); ai.is_defending = False
-            elif ai_action == 'jump': ai.jump(); ai.is_defending = False
-            elif ai_action == 'punch': ai.punch(player); ai.is_defending = False
-            elif ai_action == 'kick': ai.kick(player); ai.is_defending = False
-            elif ai_action == 'kamehameha': ai.kamehameha(); ai.is_defending = False
-            elif ai_action == 'special1': ai.special1(player); ai.is_defending = False
-            elif ai_action == 'special2': ai.special2(player); ai.is_defending = False
-            elif ai_action == 'transform': ai.transform(); ai.is_defending = False
-            elif ai_action == 'toggle_fly': ai.toggle_fly(); ai.is_defending = False
-            elif ai_action == 'defend': ai.is_defending = True
+            ai_action = random.choice(['move_left', 'move_right', 'jump', 'punch', 'kick', 'kamehameha', 'special1', 'special2', 'transform', 'idle', 'toggle_fly', 'defend', 'charge'])
+            if ai_action == 'move_left': ai.facing = -1; ai.move(PLAYER_SPEED); ai.is_defending = False; ai.is_charging = False
+            elif ai_action == 'move_right': ai.facing = 1; ai.move(PLAYER_SPEED); ai.is_defending = False; ai.is_charging = False
+            elif ai_action == 'jump': ai.jump(); ai.is_defending = False; ai.is_charging = False
+            elif ai_action == 'punch': ai.punch(player); ai.is_defending = False; ai.is_charging = False
+            elif ai_action == 'kick': ai.kick(player); ai.is_defending = False; ai.is_charging = False
+            elif ai_action == 'kamehameha': ai.kamehameha(); ai.is_defending = False; ai.is_charging = False
+            elif ai_action == 'special1': ai.special1(player); ai.is_defending = False; ai.is_charging = False
+            elif ai_action == 'special2': ai.special2(player); ai.is_defending = False; ai.is_charging = False
+            elif ai_action == 'transform': ai.transform(); ai.is_defending = False; ai.is_charging = False
+            elif ai_action == 'toggle_fly': ai.toggle_fly(); ai.is_defending = False; ai.is_charging = False
+            elif ai_action == 'defend': ai.is_defending = True; ai.is_charging = False
+            elif ai_action == 'charge': ai.is_defending = False; ai.is_charging = True
             ai_timer = random.randint(10, 25)
         else: ai_timer -= 1
+        
+        if ai.is_charging:
+            ai.charge()
         
         if ai.is_flying:
             if ai.rect.centery > player.rect.centery + 20: ai.fly(-FLY_SPEED)
@@ -483,20 +605,38 @@ def main():
 
         player.update()
         ai.update()
-        player.kamehameha_hit(ai)
-        ai.kamehameha_hit(player)
+        player.kamehameha_hit(ai, explosions)
+        ai.kamehameha_hit(player, explosions)
+
+        # Beam vs Beam clashing
+        p_beam = player.get_beam_rect()
+        ai_beam = ai.get_beam_rect()
+        if p_beam and ai_beam and p_beam.colliderect(ai_beam):
+            player.beam_stopped = True
+            ai.beam_stopped = True
+            # Calculate collision point between the two powerballs
+            contact_x = (p_beam.right if player.facing == 1 else p_beam.left + 
+                         ai_beam.left if ai.facing == 1 else ai_beam.right) // 2
+            explosions.append(Explosion(contact_x, p_beam.centery, (255, 255, 255)))
+
+        for e in explosions[:]:
+            e.update()
+            if e.timer <= 0: explosions.remove(e)
         
         screen.fill((150, 150, 150))
         player.draw()
         ai.draw()
+        for e in explosions: e.draw(screen)
         draw_health_bar(50, 30, player.health, player.color)
         draw_health_bar(WIDTH-250, 30, ai.health, ai.color)
+        draw_ki_bar(50, 55, player.ki)
+        draw_ki_bar(WIDTH-200, 55, ai.ki)
         screen.blit(font.render('VOCÊ', True, (255,255,255)), (50, 5))
         screen.blit(font.render('IA', True, (255,255,255)), (WIDTH-250, 5))
         
-        instr = font.render('W: Transf | A: Fuse | SPACE: Jump | UPx2: Fly | Z: Block', True, (50,50,50))
+        instr = font.render('W: Transf | A: Fuse | SPACE: Jump | UPx2: Fly | Z: Block | C: Charge', True, (50,50,50))
         screen.blit(instr, (WIDTH//2 - instr.get_width()//2, 10))
-        instr2 = font.render('F: Punch | K: Kick | D: Kamehameha | Q/E: Special', True, (50,50,50))
+        instr2 = font.render('F: Punch | K: Kick | D: Kamehameha | Q/E: Special (30% Ki)', True, (50,50,50))
         screen.blit(instr2, (WIDTH//2 - instr2.get_width()//2, 40))
 
         if player.health <= 0: winner = 'IA'

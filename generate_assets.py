@@ -9,7 +9,7 @@ PLAYER_SIZE = 80
 PIXEL_SIZE = 40 # 40x40 internal resolution
 
 TRANSFORMATIONS = [
-    'Base', 'SSJ', 'SSJ2', 'SSJ3', 'SSJ4', 'God', 'Blue', 'Rose'
+    'Base', 'SSJ', 'SSJ2', 'SSJ3', 'SSJ4', 'God', 'Blue', 'Rose', 'SSJ3 Rose', 'Golden', 'Black'
 ]
 
 # High Detail DBZ Palette
@@ -36,12 +36,15 @@ P = {
 
 def get_hair_color(name, trans):
     if trans == 'Base': return P['black']
+    if 'Rose' in trans:
+        if name == 'Goku Black': return P['rose_hair']
+        return P['black'] # Only Goku Black gets Rose hair
     if trans in ['SSJ', 'SSJ2', 'SSJ3']: return P['ssj_gold']
     if trans == 'SSJ4': return P['ssj4_hair']
     if trans == 'God': return P['god_red']
     if trans == 'Blue': return P['blue_hair']
-    if trans == 'Rose': return P['rose_hair']
     return P['black']
+
 
 def draw_detailed_goku_body(surf, state, frame, clothing=P['orange'], clothing_s=P['orange_s'], undershirt=P['blue'], belt=P['blue_s']):
     breathe = 1 if (state == 'idle' and frame == 1) else 0
@@ -95,9 +98,9 @@ def draw_goku(surf, trans, state, frame):
     if state == 'damage': off_y = -2
 
     # Hair
-    if trans == 'SSJ3':
+    if trans in ['SSJ3', 'SSJ3 Rose']:
         pygame.draw.polygon(surf, h_c, [(10,2+off_y), (30,2+off_y), (38,38+off_y), (20,40+off_y), (2,38+off_y)]) 
-    elif trans in ['SSJ', 'SSJ2', 'Blue']:
+    elif trans in ['SSJ', 'SSJ2', 'Blue', 'Rose', 'God']:
         points = [(20, 18+off_y), (12, 12+off_y), (8, 0+off_y), (14, 5+off_y), (18, -2+off_y), (22, 5+off_y), (28, 0+off_y), (32, 12+off_y), (25, 18+off_y)]
         pygame.draw.polygon(surf, h_c, points)
         if trans == 'SSJ2':
@@ -166,8 +169,12 @@ def draw_goku_black(surf, trans, state, frame):
     if state == 'damage': off_y = -2
 
     # Hair
-    points = [(20, 0+off_y), (28, 2+off_y), (35, 5+off_y), (32, 10+off_y), (38, 12+off_y), (34, 18+off_y), (38, 22+off_y), (25, 22+off_y), (15, 22+off_y), (2, 22+off_y), (6, 18+off_y), (2, 12+off_y), (8, 10+off_y), (5, 5+off_y), (12, 2+off_y)]
-    pygame.draw.polygon(surf, h_c, points)
+    if 'Rose' in trans:
+        # Long SSJ3-style hair for all Rose forms
+        pygame.draw.polygon(surf, h_c, [(10,2+off_y), (30,2+off_y), (38,38+off_y), (20,40+off_y), (2,38+off_y)]) 
+    else:
+        points = [(20, 0+off_y), (28, 2+off_y), (35, 5+off_y), (32, 10+off_y), (38, 12+off_y), (34, 18+off_y), (38, 22+off_y), (25, 22+off_y), (15, 22+off_y), (2, 22+off_y), (6, 18+off_y), (2, 12+off_y), (8, 10+off_y), (5, 5+off_y), (12, 2+off_y)]
+        pygame.draw.polygon(surf, h_c, points)
     
     draw_detailed_face(surf, off_y, trans, state)
     pygame.draw.circle(surf, (150, 255, 0), (14, 18+off_y), 1) # Potara
@@ -243,25 +250,35 @@ def draw_freeza(surf, trans, state, frame):
     off_y = 1 if (state == 'idle' and frame == 1) else 0
     if state == 'damage': off_y = -2
     breathe = 1 if (state == 'idle' and frame == 1) else 0
+    
+    # Palette overrides for Golden/Black Frieza
+    body_color = P['white']
+    gem_color = P['purple']
+    if trans == 'Golden':
+        body_color = (255, 215, 0) # Gold
+        gem_color = (130, 0, 180) # Purple
+    elif trans == 'Black':
+        body_color = (40, 40, 45) # Black/Grey
+        gem_color = (180, 180, 180) # Silver
 
     # Head
-    pygame.draw.ellipse(surf, P['white'], (16, 8+off_y, 8, 10))
-    pygame.draw.ellipse(surf, P['purple'], (18, 8+off_y, 4, 3)) # Head gem
+    pygame.draw.ellipse(surf, body_color, (16, 8+off_y, 8, 10))
+    pygame.draw.ellipse(surf, gem_color, (18, 8+off_y, 4, 3)) # Head gem
     # Body
-    pygame.draw.ellipse(surf, P['white'], (12, 18+breathe, 16, 18-breathe))
-    pygame.draw.ellipse(surf, P['purple'], (15, 22+breathe, 10, 8-breathe)) # Chest gem
+    pygame.draw.ellipse(surf, body_color, (12, 18+breathe, 16, 18-breathe))
+    pygame.draw.ellipse(surf, gem_color, (15, 22+breathe, 10, 8-breathe)) # Chest gem
     
     # Arms/Tail
     if state == 'attack':
-        pygame.draw.rect(surf, P['white'], (28, 22, 10, 5))
+        pygame.draw.rect(surf, body_color, (28, 22, 10, 5))
     elif state == 'defense':
-        pygame.draw.rect(surf, P['white'], (10, 16, 6, 12))
-        pygame.draw.rect(surf, P['white'], (24, 16, 6, 12))
+        pygame.draw.rect(surf, body_color, (10, 16, 6, 12))
+        pygame.draw.rect(surf, body_color, (24, 16, 6, 12))
     else:
-        pygame.draw.circle(surf, P['purple'], (12, 20+breathe), 3)
-        pygame.draw.circle(surf, P['purple'], (28, 20+breathe), 3)
+        pygame.draw.circle(surf, gem_color, (12, 20+breathe), 3)
+        pygame.draw.circle(surf, gem_color, (28, 20+breathe), 3)
     
-    pygame.draw.polygon(surf, P['white'], [(28,30), (35,35), (32,38), (25,32)]) # Tail
+    pygame.draw.polygon(surf, body_color, [(28,30), (35,35), (32,38), (25,32)]) # Tail
     
     # Eyes
     e_c = (200, 0, 0) if state != 'damage' else (0,0,0)
@@ -304,9 +321,11 @@ def save_sprites():
     for name, draw_func in chars:
         for trans in TRANSFORMATIONS:
             if name in ['Goku', 'Vegeta', 'Vegito']:
-                if trans == 'Rose': continue
+                if trans in ['Rose', 'SSJ3 Rose', 'Golden', 'Black']: continue
             elif name == 'Goku Black':
-                if trans not in ['Base', 'Rose']: continue
+                if trans not in ['Base', 'Rose', 'SSJ3 Rose']: continue
+            elif name == 'Freeza':
+                if trans not in ['Base', 'Golden', 'Black']: continue
             else:
                 if trans != 'Base': continue
             
@@ -320,7 +339,8 @@ def save_sprites():
                         pygame.draw.circle(surf, glow_color, (20, 20), 18, 2)
 
                     final_surf = pygame.transform.scale(surf, (80, 80))
-                    filename = f"assets/{name.lower().replace(' ', '_')}_{trans.lower()}_{state}_{f}.png"
+                    t_filename = trans.lower().replace(' ', '_')
+                    filename = f"assets/{name.lower().replace(' ', '_')}_{t_filename}_{state}_{f}.png"
                     pygame.image.save(final_surf, filename)
                     print(f"Generated {filename}")
 
