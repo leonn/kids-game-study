@@ -1,0 +1,92 @@
+client:
+  name: basic
+  file-system: device-agnostic
+tools: {}
+targets:
+  "DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.exe": ["<DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.exe>"]
+  "DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.module": ["<DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.module>"]
+  "PackageStructure": ["<PackageStructure>"]
+  "main": ["<DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.exe>","<DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.module>"]
+  "test": ["<DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.exe>","<DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.module>"]
+default: "main"
+nodes:
+  "/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/":
+    is-directory-structure: true
+    content-exclusion-patterns: [".git",".build"]
+  "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit":
+    is-mutated: true
+commands:
+  "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit-entitlement.plist":
+    tool: write-auxiliary-file
+    inputs: ["<entitlement-plist>","<com.apple.security.get-task-allow>"]
+    outputs: ["/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit-entitlement.plist"]
+    description: "Write auxiliary file /Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit-entitlement.plist"
+
+  "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/sources":
+    tool: write-auxiliary-file
+    inputs: ["<sources-file-list>","/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/AppMain.swift","/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/DragonFightersScene.swift","/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/FighterNode.swift","/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/GameConfig.swift","/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/GoldenDragonNode.swift","/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/SpriteAssetStore.swift","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/DerivedSources/resource_bundle_accessor.swift"]
+    outputs: ["/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/sources"]
+    description: "Write auxiliary file /Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/sources"
+
+  "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.product/Objects.LinkFileList":
+    tool: write-auxiliary-file
+    inputs: ["<link-file-list>","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/AppMain.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/DragonFightersScene.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/FighterNode.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GameConfig.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GoldenDragonNode.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/SpriteAssetStore.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/resource_bundle_accessor.swift.o"]
+    outputs: ["/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.product/Objects.LinkFileList"]
+    description: "Write auxiliary file /Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.product/Objects.LinkFileList"
+
+  "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit_DragonFightersSpriteKit.bundle/Sprites":
+    tool: copy-tool
+    inputs: ["/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/Resources/Sprites/"]
+    outputs: ["/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit_DragonFightersSpriteKit.bundle/Sprites/"]
+    description: "Copying /Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/Resources/Sprites"
+
+  "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt":
+    tool: write-auxiliary-file
+    inputs: ["<swift-get-version>","/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"]
+    outputs: ["/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt"]
+    always-out-of-date: "true"
+    description: "Write auxiliary file /Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt"
+
+  "<DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.exe>":
+    tool: phony
+    inputs: ["<DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.exe-CodeSigning>"]
+    outputs: ["<DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.exe>"]
+
+  "<DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.module>":
+    tool: phony
+    inputs: ["/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/AppMain.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/DragonFightersScene.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/FighterNode.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GameConfig.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GoldenDragonNode.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/SpriteAssetStore.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/resource_bundle_accessor.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/Modules/DragonFightersSpriteKit.swiftmodule"]
+    outputs: ["<DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.module>"]
+
+  "C.DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.exe":
+    tool: shell
+    inputs: ["/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/AppMain.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/DragonFightersScene.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/FighterNode.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GameConfig.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GoldenDragonNode.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/SpriteAssetStore.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/resource_bundle_accessor.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.product/Objects.LinkFileList"]
+    outputs: ["/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit"]
+    description: "Linking ./.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit"
+    args: ["/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc","-L","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug","-o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit","-module-name","DragonFightersSpriteKit","-Xlinker","-no_warn_duplicate_libraries","-emit-executable","-Xlinker","-alias","-Xlinker","_DragonFightersSpriteKit_main","-Xlinker","_main","-Xlinker","-rpath","-Xlinker","@loader_path","@/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.product/Objects.LinkFileList","-Xlinker","-rpath","-Xlinker","/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-6.2/macosx","-target","x86_64-apple-macosx13.0","-Xlinker","-add_ast_path","-Xlinker","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/Modules/DragonFightersSpriteKit.swiftmodule","-plugin-path","/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing","-sdk","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk","-F","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks","-F","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks","-I","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib","-L","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib","-g"]
+
+  "C.DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.exe-entitlements":
+    tool: shell
+    inputs: ["/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit-entitlement.plist"]
+    outputs: ["<DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.exe-CodeSigning>"]
+    description: "Applying debug entitlements to ./.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit"
+    args: ["codesign","--force","--sign","-","--entitlements","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit-entitlement.plist","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit"]
+
+  "C.DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.module":
+    tool: shell
+    inputs: ["/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/AppMain.swift","/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/DragonFightersScene.swift","/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/FighterNode.swift","/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/GameConfig.swift","/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/GoldenDragonNode.swift","/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/SpriteAssetStore.swift","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/DerivedSources/resource_bundle_accessor.swift","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt","<DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.module-resources>","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/sources"]
+    outputs: ["/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/AppMain.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/DragonFightersScene.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/FighterNode.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GameConfig.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GoldenDragonNode.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/SpriteAssetStore.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/resource_bundle_accessor.swift.o","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/Modules/DragonFightersSpriteKit.swiftmodule"]
+    description: "Compiling Swift Module 'DragonFightersSpriteKit' (7 sources)"
+    args: ["/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc","-module-name","DragonFightersSpriteKit","-emit-dependencies","-emit-module","-emit-module-path","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/Modules/DragonFightersSpriteKit.swiftmodule","-output-file-map","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/output-file-map.json","-incremental","-c","@/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/sources","-I","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/Modules","-target","x86_64-apple-macosx13.0","-incremental","-enable-batch-mode","-serialize-diagnostics","-index-store-path","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/index/store","-Onone","-enable-testing","-j16","-DSWIFT_PACKAGE","-DDEBUG","-DSWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE","-module-cache-path","/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/ModuleCache","-parseable-output","-Xfrontend","-entry-point-function-name","-Xfrontend","DragonFightersSpriteKit_main","-color-diagnostics","-swift-version","6","-plugin-path","/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing","-sdk","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk","-F","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks","-F","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks","-I","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib","-L","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib","-g","-Xcc","-isysroot","-Xcc","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk","-Xcc","-F","-Xcc","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks","-Xcc","-F","-Xcc","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks","-Xcc","-fPIC","-Xcc","-g","-package-name","spritekitversion"]
+
+  "DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.module-resources":
+    tool: phony
+    inputs: ["/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit_DragonFightersSpriteKit.bundle/Sprites/"]
+    outputs: ["<DragonFightersSpriteKit-x86_64-apple-macosx15.0-debug.module-resources>"]
+
+  "PackageStructure":
+    tool: package-structure-tool
+    inputs: ["/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/","/Users/leonn/study/kids-game-study/SpriteKitVersion/Package.swift","/Users/leonn/study/kids-game-study/SpriteKitVersion/Package.resolved"]
+    outputs: ["<PackageStructure>"]
+    description: "Planning build"
+    allow-missing-inputs: true
+

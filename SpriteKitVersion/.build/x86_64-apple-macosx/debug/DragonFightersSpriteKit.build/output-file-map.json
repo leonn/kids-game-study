@@ -1,0 +1,54 @@
+{
+  "": {
+    "swift-dependencies": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/master.swiftdeps"
+  },
+  "/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/AppMain.swift": {
+    "dependencies": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/AppMain.d",
+    "object": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/AppMain.swift.o",
+    "swiftmodule": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/AppMain~partial.swiftmodule",
+    "swift-dependencies": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/AppMain.swiftdeps",
+    "diagnostics": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/AppMain.dia"
+  },
+  "/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/DragonFightersScene.swift": {
+    "dependencies": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/DragonFightersScene.d",
+    "object": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/DragonFightersScene.swift.o",
+    "swiftmodule": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/DragonFightersScene~partial.swiftmodule",
+    "swift-dependencies": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/DragonFightersScene.swiftdeps",
+    "diagnostics": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/DragonFightersScene.dia"
+  },
+  "/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/FighterNode.swift": {
+    "dependencies": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/FighterNode.d",
+    "object": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/FighterNode.swift.o",
+    "swiftmodule": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/FighterNode~partial.swiftmodule",
+    "swift-dependencies": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/FighterNode.swiftdeps",
+    "diagnostics": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/FighterNode.dia"
+  },
+  "/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/GameConfig.swift": {
+    "dependencies": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GameConfig.d",
+    "object": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GameConfig.swift.o",
+    "swiftmodule": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GameConfig~partial.swiftmodule",
+    "swift-dependencies": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GameConfig.swiftdeps",
+    "diagnostics": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GameConfig.dia"
+  },
+  "/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/GoldenDragonNode.swift": {
+    "dependencies": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GoldenDragonNode.d",
+    "object": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GoldenDragonNode.swift.o",
+    "swiftmodule": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GoldenDragonNode~partial.swiftmodule",
+    "swift-dependencies": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GoldenDragonNode.swiftdeps",
+    "diagnostics": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/GoldenDragonNode.dia"
+  },
+  "/Users/leonn/study/kids-game-study/SpriteKitVersion/Sources/DragonFightersSpriteKit/SpriteAssetStore.swift": {
+    "dependencies": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/SpriteAssetStore.d",
+    "object": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/SpriteAssetStore.swift.o",
+    "swiftmodule": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/SpriteAssetStore~partial.swiftmodule",
+    "swift-dependencies": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/SpriteAssetStore.swiftdeps",
+    "diagnostics": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/SpriteAssetStore.dia"
+  },
+  "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/DerivedSources/resource_bundle_accessor.swift": {
+    "dependencies": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/resource_bundle_accessor.d",
+    "object": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/resource_bundle_accessor.swift.o",
+    "swiftmodule": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/resource_bundle_accessor~partial.swiftmodule",
+    "swift-dependencies": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/resource_bundle_accessor.swiftdeps",
+    "diagnostics": "/Users/leonn/study/kids-game-study/SpriteKitVersion/.build/x86_64-apple-macosx/debug/DragonFightersSpriteKit.build/resource_bundle_accessor.dia"
+  }
+}
