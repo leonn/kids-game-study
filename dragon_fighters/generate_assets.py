@@ -9,7 +9,7 @@ PLAYER_SIZE = 80
 PIXEL_SIZE = 40 # 40x40 internal resolution
 
 TRANSFORMATIONS = [
-    'Base', 'SSJ', 'SSJ2', 'SSJ3', 'SSJ4', 'God', 'Blue', 'Rose', 'SSJ3 Rose', 'Ultimate', 'Beast', 'Golden', 'Black', 'Super Baby 1', 'Super Baby 2', 'Golden Ape', 'Orange Piccolo', 'Huge Orange Piccolo', 'Legendary Bizzar Mode'
+    'Base', 'SSJ', 'SSJ2', 'SSJ3', 'SSJ4', 'God', 'Blue', 'Rose', 'SSJ3 Rose', 'Zamasu Damaged', 'Huge Zamasu', 'Ultimate', 'Beast', 'Golden', 'Black', 'Super Baby 1', 'Super Baby 2', 'Golden Ape', 'Orange Piccolo', 'Huge Orange Piccolo', 'Legendary Bizzar Mode'
 ]
 
 # High Detail DBZ Palette
@@ -400,10 +400,89 @@ def draw_goku_black(surf, trans, state, frame):
     
     # Body (Grey/Black)
     draw_detailed_goku_body(surf, state, frame, clothing=P['dark_grey'], clothing_s=P['black'], undershirt=(150, 0, 0), belt=(150,0,0))
+
     # White boots
     pygame.draw.rect(surf, P['white'], (12, 36, 6, 4))
     pygame.draw.rect(surf, P['white'], (22, 36, 6, 4))
 
+def draw_fused_zamasu(surf, trans, state, frame):
+    off_y = 1 if (state == 'idle' and frame == 1) else 0
+    if state == 'damage': off_y = -2
+    breathe = 1 if (state == 'idle' and frame == 1) else 0
+
+    is_damaged = trans == 'Zamasu Damaged'
+    is_huge = trans == 'Huge Zamasu'
+    skin = (205, 236, 205)
+    skin_s = (132, 184, 132)
+    corrupt = (144, 70, 170)
+    halo = (255, 110, 255) if is_damaged else (255, 210, 255)
+    sash = (178, 20, 170) if trans == 'Base' else (220, 80, 220)
+    pants = (42, 36, 54)
+    boots = (245, 245, 245)
+    vest = (18, 18, 26)
+    bulky = 4 if is_huge else 0
+
+    # Short swept divine hair for every form. No SSJ3/long hair on Zamasu.
+    hair = (238, 238, 255) if not is_damaged else (232, 210, 244)
+    pygame.draw.polygon(surf, hair, [(20, 1+off_y), (27, 3+off_y), (35, 8+off_y), (29, 10+off_y), (34, 16+off_y), (25, 14+off_y), (22, 20+off_y), (17, 14+off_y), (8, 16+off_y), (13, 10+off_y), (6, 8+off_y), (14, 3+off_y)])
+    pygame.draw.polygon(surf, (190, 190, 220), [(19, 5+off_y), (24, 5+off_y), (21, 16+off_y)])
+
+    # Green face, pointed ears, Potara. Transformed forms have a clear purple half-face.
+    pygame.draw.polygon(surf, skin, [(11, 14+off_y), (15, 12+off_y), (15, 18+off_y)])
+    pygame.draw.polygon(surf, skin, [(29, 14+off_y), (25, 12+off_y), (25, 18+off_y)])
+    pygame.draw.rect(surf, skin, (15, 11+off_y, 10, 11))
+    pygame.draw.rect(surf, skin_s, (15, 20+off_y, 10, 2))
+    if is_damaged or is_huge:
+        pygame.draw.polygon(surf, corrupt, [(20, 11+off_y), (25, 11+off_y), (25, 22+off_y), (20, 22+off_y)])
+        pygame.draw.polygon(surf, corrupt, [(29, 14+off_y), (25, 12+off_y), (25, 18+off_y)])
+        pygame.draw.line(surf, halo, (21, 12+off_y), (24, 21+off_y), 1)
+    eye = (255, 80, 255) if (is_damaged or is_huge) else (0, 0, 0)
+    if state == 'damage':
+        pygame.draw.line(surf, (0, 0, 0), (17, 15+off_y), (19, 17+off_y), 1)
+        pygame.draw.line(surf, (0, 0, 0), (23, 15+off_y), (21, 17+off_y), 1)
+    else:
+        pygame.draw.rect(surf, (255, 255, 255), (17, 15+off_y, 2, 2))
+        pygame.draw.rect(surf, (255, 255, 255), (21, 15+off_y, 2, 2))
+        pygame.draw.rect(surf, eye, (17, 15+off_y, 1, 1))
+        pygame.draw.rect(surf, eye, (21, 15+off_y, 1, 1))
+    pygame.draw.circle(surf, (255, 220, 0), (13, 18+off_y), 1)
+    pygame.draw.circle(surf, (255, 220, 0), (27, 18+off_y), 1)
+
+    # Zamasu Damaged/Huge Zamasu: corrupted purple right side, bigger on Huge.
+    if is_damaged or is_huge:
+        pygame.draw.polygon(surf, corrupt, [(24, 18+off_y), (30+bulky, 17+off_y), (30+bulky, 24+off_y), (24, 23+off_y)])
+        pygame.draw.circle(surf, halo, (29, 20+off_y), 1)
+
+    # Kai tunic: black vest over grey robes, purple sash, white boots.
+    pygame.draw.rect(surf, (156, 156, 166), (10-bulky, 22+breathe, 20+bulky*2, 14-breathe))
+    pygame.draw.rect(surf, vest, (12-bulky, 22+breathe, 16+bulky*2, 11-breathe))
+    pygame.draw.polygon(surf, (210, 210, 220), [(14-bulky, 22+breathe), (26+bulky, 22+breathe), (20, 29+breathe)])
+    pygame.draw.rect(surf, sash, (10-bulky, 30+breathe, 20+bulky*2, 3))
+    pygame.draw.rect(surf, pants, (12-bulky, 35, 6+bulky, 4))
+    pygame.draw.rect(surf, pants, (22, 35, 6+bulky, 4))
+    pygame.draw.rect(surf, boots, (11-bulky, 38, 8+bulky, 2))
+    pygame.draw.rect(surf, boots, (21, 38, 8+bulky, 2))
+
+    if state == 'attack':
+        pygame.draw.rect(surf, skin, (25, 23, 15, 5))
+        pygame.draw.rect(surf, halo, (32, 22, 8, 2))
+        pygame.draw.rect(surf, halo, (34, 26, 6, 2))
+        pygame.draw.rect(surf, skin, (6-bulky, 24, 4+bulky, 9))
+    elif state == 'defense':
+        pygame.draw.rect(surf, skin, (10-bulky, 18, 7+bulky, 14))
+        pygame.draw.rect(surf, corrupt if (is_damaged or is_huge) else skin, (23, 18, 7+bulky, 14))
+        pygame.draw.arc(surf, halo, (7-bulky, 13, 26+bulky*2, 25), 0, 3.14, 2)
+    else:
+        pygame.draw.rect(surf, skin, (6-bulky, 23+breathe, 5+bulky, 11))
+        right_arm = corrupt if (is_damaged or is_huge) else skin
+        pygame.draw.rect(surf, right_arm, (29, 23+breathe, 5+bulky, 11))
+        if state == 'charge':
+            pygame.draw.circle(surf, halo, (20, 20), 18, 1)
+            pygame.draw.circle(surf, halo, (20, 20), 13, 1)
+
+    if state == 'fusion':
+        pygame.draw.line(surf, halo, (7, 8), (33, 34), 1)
+        pygame.draw.line(surf, halo, (33, 8), (7, 34), 1)
 def draw_gohan(surf, trans, state, frame):
     h_c = get_hair_color('Gohan', trans)
     off_y = 1 if (state == 'idle' and frame == 1) else 0
@@ -814,6 +893,7 @@ def save_sprites():
     chars = [
         ('Goku', draw_goku), ('Vegeta', draw_vegeta), ('Vegito', draw_vegito),
         ('Gogeta', draw_gogeta), ('Goku Black', draw_goku_black),
+        ('Fused Zamasu', draw_fused_zamasu),
         ('Majin Buu', draw_majin_buu), ('Piccolo', draw_piccolo),
         ('Freeza', draw_freeza), ('Broly', draw_broly), ('Gohan', draw_gohan),
         ('Baby', draw_baby), ('Super 17', draw_super_17)
@@ -823,9 +903,11 @@ def save_sprites():
     for name, draw_func in chars:
         for trans in TRANSFORMATIONS:
             if name in ['Goku', 'Vegeta', 'Vegito', 'Gogeta']:
-                if trans in ['Rose', 'SSJ3 Rose', 'Ultimate', 'Beast', 'Golden', 'Black', 'Super Baby 1', 'Super Baby 2', 'Golden Ape', 'Orange Piccolo', 'Huge Orange Piccolo', 'Legendary Bizzar Mode']: continue
+                if trans in ['Rose', 'SSJ3 Rose', 'Zamasu Damaged', 'Huge Zamasu', 'Ultimate', 'Beast', 'Golden', 'Black', 'Super Baby 1', 'Super Baby 2', 'Golden Ape', 'Orange Piccolo', 'Huge Orange Piccolo', 'Legendary Bizzar Mode']: continue
             elif name == 'Goku Black':
                 if trans not in ['Base', 'Rose', 'SSJ3 Rose']: continue
+            elif name == 'Fused Zamasu':
+                if trans not in ['Base', 'Zamasu Damaged', 'Huge Zamasu']: continue
             elif name == 'Gohan':
                 if trans not in ['Base', 'SSJ', 'SSJ2', 'Ultimate', 'Beast']: continue
             elif name == 'Freeza':

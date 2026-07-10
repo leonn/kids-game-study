@@ -2,7 +2,7 @@ CHARACTERS = [
     {'name': 'Goku', 'color': (255, 200, 0)},
     {'name': 'Vegeta', 'color': (0, 0, 200)},
     {'name': 'Goku Black', 'color': (150, 0, 150)},
-    {'name': 'Majin Buu', 'color': (255, 100, 200)},
+    {'name': 'Fused Zamasu', 'color': (210, 235, 210)},
     {'name': 'Piccolo', 'color': (0, 200, 0)},
     {'name': 'Freeza', 'color': (245, 245, 255)},
     {'name': 'Dabura', 'color': (200, 0, 100)},

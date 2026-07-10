@@ -23,7 +23,7 @@ CHARACTERS = [
     {'name': 'Goku', 'color': (255, 200, 0)},
     {'name': 'Vegeta', 'color': (0, 0, 200)},
     {'name': 'Goku Black', 'color': (150, 0, 150)},
-    {'name': 'Majin Buu', 'color': (255, 100, 200)},
+    {'name': 'Fused Zamasu', 'color': (210, 235, 210)},
     {'name': 'Piccolo', 'color': (0, 200, 0)},
     {'name': 'Freeza', 'color': (245, 245, 255)},
     {'name': 'Broly', 'color': (255, 200, 150)},
@@ -44,6 +44,8 @@ TRANSFORMATIONS = [
     {'name': 'Blue', 'hair': (50, 150, 255), 'mult': 2.7},
     {'name': 'Rose', 'hair': (255, 100, 255), 'mult': 2.8},
     {'name': 'SSJ3 Rose', 'hair': (255, 100, 255), 'mult': 3.2},
+    {'name': 'Zamasu Damaged', 'hair': (255, 160, 255), 'mult': 2.8},
+    {'name': 'Huge Zamasu', 'hair': (255, 210, 255), 'mult': 3.2},
     {'name': 'Ultimate', 'hair': (20, 20, 20), 'mult': 2.6},
     {'name': 'Beast', 'hair': (220, 220, 235), 'mult': 3.3},
     {'name': 'Golden', 'hair': (255, 100, 0), 'mult': 2.6},
@@ -91,7 +93,9 @@ ANIM_STATES = {
     'damage': 1,
     'fusion': 2,
     'defense': 1,
-    'charge': 2
+    'charge': 2,
+    'kamehameha': 12,
+    'teleport': 3
 }
 
 # --- Character Class ---
@@ -127,6 +131,7 @@ class Fighter:
         self.frame = 0
         self.frame_timer = 0
         self.state_timer = 0
+        self.teleport_target = None
         
         self.load_sprites()
 
@@ -140,6 +145,27 @@ class Fighter:
             w = min(self.beam_width, self.rect.centerx)
             return pygame.Rect(self.rect.centerx - w, beam_y, w, 40)
 
+    def is_base_goku_kamehameha(self):
+        return self.char['name'] == 'Goku' and TRANSFORMATIONS[self.trans_level]['name'] == 'Base'
+
+    def get_base_goku_kamehameha_hit_rect(self):
+        if not self.is_base_goku_kamehameha() or self.state != 'kamehameha' or self.frame != 11:
+            return None
+
+        sprite = self.sprite_cache.get(('base', 'kamehameha', self.frame))
+        if not sprite:
+            return None
+
+        scale = 1.45
+        sprite_w = max(1, int(sprite.get_width() * scale))
+        sprite_h = max(1, int(sprite.get_height() * scale))
+        if self.facing == -1:
+            x = self.rect.centerx - sprite_w + 50
+        else:
+            x = self.rect.centerx - 50
+        y = self.rect.bottom - sprite_h
+        return pygame.Rect(x, y, sprite_w, sprite_h)
+
     def load_sprites(self):
         name = self.char['name'].lower().replace(' ', '_')
         for i, t in enumerate(TRANSFORMATIONS):
@@ -151,6 +177,8 @@ class Fighter:
                 allowed = True
             elif self.char['name'] == 'Goku Black':
                 allowed = t_name in ['rose', 'ssj3_rose']
+            elif self.char['name'] == 'Fused Zamasu':
+                allowed = t_name in ['zamasu_damaged', 'huge_zamasu']
             elif self.char['name'] == 'Gohan':
                 allowed = t_name in ['ssj', 'ssj2', 'ultimate', 'beast']
             elif self.char['name'] == 'Freeza':
@@ -192,6 +220,11 @@ class Fighter:
             curr_name = TRANSFORMATIONS[self.trans_level]['name']
             if curr_name == 'Base': self.trans_level = find_trans('Rose')
             elif curr_name == 'Rose': self.trans_level = find_trans('SSJ3 Rose')
+            self.health = min(MAX_HEALTH, self.health + 100)
+        elif self.char['name'] == 'Fused Zamasu':
+            curr_name = TRANSFORMATIONS[self.trans_level]['name']
+            if curr_name == 'Base': self.trans_level = find_trans('Zamasu Damaged')
+            elif curr_name == 'Zamasu Damaged': self.trans_level = find_trans('Huge Zamasu')
             self.health = min(MAX_HEALTH, self.health + 100)
         elif self.char['name'] == 'Gohan':
             curr_name = TRANSFORMATIONS[self.trans_level]['name']
@@ -250,7 +283,7 @@ class Fighter:
             self.set_state('fusion', 60)
 
     def set_state(self, state, duration=0):
-        if self.state in ['damage', 'fusion'] and self.state_timer > 0:
+        if self.state in ['damage', 'fusion', 'teleport'] and self.state_timer > 0:
             if state not in ['damage', 'fusion']:
                 return
         if self.state == 'defense' and state not in ['damage', 'fusion', 'idle']:
@@ -287,9 +320,22 @@ class Fighter:
         if not sprite: sprite = self.sprite_cache.get(('base', 'idle', 0))
         
         if sprite:
-            if self.facing == -1:
-                sprite = pygame.transform.flip(sprite, True, False)
-            screen.blit(sprite, self.rect)
+            if self.state == 'kamehameha' and self.char['name'] == 'Goku' and t_name == 'base':
+                scale = 1.45
+                sprite_w = max(1, int(sprite.get_width() * scale))
+                sprite_h = max(1, int(sprite.get_height() * scale))
+                sprite = pygame.transform.scale(sprite, (sprite_w, sprite_h))
+                if self.facing == -1:
+                    sprite = pygame.transform.flip(sprite, True, False)
+                    x = self.rect.centerx - sprite_w + 50
+                else:
+                    x = self.rect.centerx - 50
+                y = self.rect.bottom - sprite_h
+                screen.blit(sprite, (x, y))
+            else:
+                if self.facing == -1:
+                    sprite = pygame.transform.flip(sprite, True, False)
+                screen.blit(sprite, self.rect)
         else:
             pygame.draw.rect(screen, self.color, self.rect)
         
@@ -313,15 +359,19 @@ class Fighter:
             if self.char['name'] == 'Super 17':
                 if t_name == 'Golden': t_name = 'Energy Absorbed'
                 elif t_name == 'Black': t_name = 'Full Power'
-            display_name += f" {t_name}"
+            if self.char['name'] == 'Fused Zamasu' and t_name in ['Zamasu Damaged', 'Huge Zamasu']:
+                display_name = t_name
+            else:
+                display_name += f" {t_name}"
         name_text = font.render(display_name, True, (255,255,255))
         screen.blit(name_text, (self.rect.x, self.rect.y - 28))
         
-        beam_rect = self.get_beam_rect()
+        show_old_beam = not (self.state == 'kamehameha' and self.char['name'] == 'Goku' and t_name == 'base')
+        beam_rect = self.get_beam_rect() if show_old_beam else None
         if beam_rect:
             color = (0, 200, 255)
             core_color = (255, 255, 255)
-            if self.char['name'] == 'Goku Black': 
+            if self.char['name'] in ['Goku Black', 'Fused Zamasu']:
                 color = (150, 0, 150)
                 core_color = (255, 200, 255)
             elif self.char['name'] == 'Gohan':
@@ -384,16 +434,24 @@ class Fighter:
                 self.state_timer = 2
         
         self.frame_timer += 1
-        if self.frame_timer >= 10:
+        frame_delay = 5 if self.state in ['kamehameha', 'teleport'] else 10
+        if self.frame_timer >= frame_delay:
             self.frame_timer = 0
             max_frames = ANIM_STATES.get(self.state, 1)
-            self.frame = (self.frame + 1) % max_frames
+            if self.state == 'teleport':
+                self.frame = min(self.frame + 1, max_frames - 1)
+                if self.frame == max_frames - 1 and self.teleport_target:
+                    self.rect.topleft = self.teleport_target
+                    self.teleport_target = None
+            else:
+                self.frame = (self.frame + 1) % max_frames
             
         if self.state_timer > 0:
             self.state_timer -= 1
             if self.state_timer == 0:
                 self.state = 'idle'
                 self.frame = 0
+                self.teleport_target = None
 
         if self.up_press_timer > 0:
             self.up_press_timer -= 1
@@ -447,15 +505,32 @@ class Fighter:
     def kamehameha(self):
         if self.is_defending: return
         if self.cooldown == 0 and self.ki >= 10:
-            self.set_state('attack', 30)
-            self.beam_timer = 40
+            is_base_goku = self.is_base_goku_kamehameha()
+            if is_base_goku:
+                self.set_state('kamehameha', 360)
+            else:
+                self.set_state('attack', 30)
+            self.beam_timer = 360 if is_base_goku else 40
             self.beam_width = 0
             self.beam_stopped = False
             self.cooldown = 70
-            if self.char['name'] == 'Goku': self.cooldown = 60
+            if self.char['name'] == 'Goku': self.cooldown = 360 if is_base_goku else 60
             elif self.char['name'] == 'Vegito': self.cooldown = 50
             self.current_ki_mult = 1.0 + (self.ki / 100.0) 
             self.ki = max(0, self.ki - 10)
+
+    def t_attack(self, opponent, explosions):
+        if self.is_defending: return
+        if not self.is_base_goku_kamehameha(): return
+        if self.cooldown == 0 and self.ki >= 5:
+            self.set_state('teleport', ANIM_STATES['teleport'] * 5)
+            self.facing = -opponent.facing
+            target_x = opponent.rect.x - self.facing * (PLAYER_SIZE + 20)
+            target_x = max(0, min(WIDTH - PLAYER_SIZE, target_x))
+            target_y = max(0, min(HEIGHT - PLAYER_SIZE, opponent.rect.y))
+            self.teleport_target = (target_x, target_y)
+            self.cooldown = 40
+            self.ki = max(0, self.ki - 5)
 
     def super_kamehameha(self):
         if self.is_defending: return
@@ -582,6 +657,14 @@ class Fighter:
         opponent.take_damage(dmg * mult, 40)
 
     def kamehameha_hit(self, opponent, explosions):
+        if self.is_base_goku_kamehameha() and self.state == 'kamehameha':
+            hit_rect = self.get_base_goku_kamehameha_hit_rect()
+            if hit_rect and self.frame_timer == 0 and hit_rect.colliderect(opponent.rect):
+                mult = self.get_damage_mult() * getattr(self, 'current_ki_mult', 1.0)
+                opponent.take_damage(10 * mult, 8)
+                explosions.append(Explosion(opponent.rect.centerx, opponent.rect.centery, self.color))
+            return
+
         beam_rect = self.get_beam_rect()
         if beam_rect:
             mult = self.get_damage_mult() * getattr(self, 'current_ki_mult', 1.0)
@@ -908,6 +991,211 @@ class Fighter:
                 explosions.append(Explosion(impact_pos[0] + random.randint(-40, 40), impact_pos[1] + random.randint(-40, 40), (255, 220, 0)))
                 
             dmg = 120
+        elif self.char['name'] == 'Gohan':
+            import math
+            bg_snapshot = screen.copy()
+            hand_pos = (self.rect.centerx + self.facing * 30, self.rect.centery - 10)
+            
+            # 1. Charge Special Beam Cannon
+            for r in range(6, 90, 8):
+                pygame.event.pump()
+                screen.blit(bg_snapshot, (0, 0))
+                self.draw()
+                opponent.draw()
+                
+                pygame.draw.circle(screen, (100, 0, 255), hand_pos, r + 8, 3)
+                pygame.draw.circle(screen, (255, 255, 255), hand_pos, r)
+                pygame.draw.circle(screen, (255, 200, 255), hand_pos, max(4, r - 8))
+                for ring in range(3):
+                    orbit = (r + ring * 10) % 40
+                    orbit_x = hand_pos[0] + int(math.cos((r + ring * 15) / 12) * (r + 15))
+                    orbit_y = hand_pos[1] + int(math.sin((r + ring * 15) / 12) * (r + 10))
+                    pygame.draw.circle(screen, (255, 255, 255), (orbit_x, orbit_y), 6 + ring, 2)
+                    pygame.draw.circle(screen, (100, 0, 255), (orbit_x, orbit_y), 3 + ring)
+                pygame.display.flip()
+                pygame.time.wait(30)
+            
+            # 2. Fire Special Beam Cannon
+            beam_y = self.rect.centery - 20
+            for w in range(20, 140, 16):
+                pygame.event.pump()
+                screen.blit(bg_snapshot, (0, 0))
+                self.draw()
+                opponent.draw()
+                
+                if self.facing == 1:
+                    beam_rect = pygame.Rect(hand_pos[0], beam_y - w//2, WIDTH - hand_pos[0], w)
+                    impact_pos = (opponent.rect.centerx, opponent.rect.centery)
+                else:
+                    beam_rect = pygame.Rect(0, beam_y - w//2, hand_pos[0], w)
+                    impact_pos = (opponent.rect.centerx, opponent.rect.centery)
+                
+                pygame.draw.rect(screen, (100, 0, 255), beam_rect)
+                pygame.draw.rect(screen, (180, 80, 255), beam_rect.inflate(0, -w//3))
+                pygame.draw.rect(screen, (255, 255, 255), beam_rect.inflate(0, -2*w//3))
+                for i in range(4):
+                    circle_x = beam_rect.left + 40 + i * 55
+                    circle_y = beam_rect.centery + int(math.sin((w + i * 20) / 10) * 18)
+                    pygame.draw.circle(screen, (255, 255, 255), (circle_x, circle_y), 10 + i, 2)
+                    pygame.draw.circle(screen, (100, 0, 255), (circle_x, circle_y), 6 + i)
+                pygame.draw.circle(screen, (255, 255, 255), impact_pos, w // 2 + 10)
+                pygame.display.flip()
+                pygame.time.wait(20)
+            
+            # 3. Impact burst
+            for r in range(25, 180, 25):
+                pygame.event.pump()
+                screen.blit(bg_snapshot, (0, 0))
+                self.draw()
+                opponent.draw()
+                pygame.draw.circle(screen, (100, 0, 255), impact_pos, r + 10)
+                pygame.draw.circle(screen, (200, 120, 255), impact_pos, r)
+                pygame.draw.circle(screen, (255, 255, 255), impact_pos, max(5, r - 20))
+                pygame.display.flip()
+                pygame.time.wait(25)
+            
+            dmg = 125
+        elif self.char['name'] == 'Fused Zamasu':
+            import math
+            bg_snapshot = screen.copy()
+            hand_pos = (self.rect.centerx + self.facing * 18, self.rect.top - 35)
+            end_pos = (opponent.rect.centerx, opponent.rect.centery)
+
+            # 1. Raise hand and form a huge orange divine bomb overhead.
+            for r in range(12, 135, 12):
+                pygame.event.pump()
+                screen.blit(bg_snapshot, (0, 0))
+                self.draw()
+                opponent.draw()
+
+                shoulder = (self.rect.centerx + self.facing * 12, self.rect.y + 28)
+                pygame.draw.line(screen, (205, 236, 205), shoulder, hand_pos, 8)
+                pygame.draw.circle(screen, (255, 245, 210), hand_pos, 8)
+
+                pygame.draw.circle(screen, (255, 90, 0), hand_pos, r + 10)
+                pygame.draw.circle(screen, (255, 165, 0), hand_pos, r)
+                pygame.draw.circle(screen, (255, 230, 100), hand_pos, max(4, r - 18))
+                pygame.draw.circle(screen, (255, 255, 230), hand_pos, max(2, r // 3))
+                for i in range(8):
+                    angle = (r / 10) + i * math.pi / 4
+                    ox = int(hand_pos[0] + math.cos(angle) * (r + 18))
+                    oy = int(hand_pos[1] + math.sin(angle) * (r + 18))
+                    pygame.draw.circle(screen, (255, 120, 0), (ox, oy), 4)
+
+                pygame.display.flip()
+                pygame.time.wait(35)
+
+            # 2. Throw the bomb at the enemy.
+            steps = 18
+            for i in range(steps + 1):
+                pygame.event.pump()
+                t = i / steps
+                curr_x = hand_pos[0] + (end_pos[0] - hand_pos[0]) * t
+                arc = math.sin(t * math.pi) * 85
+                curr_y = hand_pos[1] + (end_pos[1] - hand_pos[1]) * t - arc
+
+                screen.blit(bg_snapshot, (0, 0))
+                self.draw()
+                opponent.draw()
+                bomb_pos = (int(curr_x), int(curr_y))
+                pygame.draw.circle(screen, (255, 80, 0), bomb_pos, 132)
+                pygame.draw.circle(screen, (255, 150, 0), bomb_pos, 122)
+                pygame.draw.circle(screen, (255, 225, 80), bomb_pos, 96)
+                pygame.draw.circle(screen, (255, 255, 230), bomb_pos, 52)
+                for j in range(10):
+                    angle = i * 0.45 + j * math.pi / 5
+                    ox = int(curr_x + math.cos(angle) * 145)
+                    oy = int(curr_y + math.sin(angle) * 145)
+                    pygame.draw.circle(screen, (255, 190, 40), (ox, oy), 5)
+                pygame.display.flip()
+                pygame.time.wait(25)
+
+            # 3. Orange explosion on impact.
+            for r in range(60, 360, 30):
+                pygame.event.pump()
+                screen.blit(bg_snapshot, (0, 0))
+                self.draw()
+                opponent.draw()
+                pygame.draw.circle(screen, (255, 90, 0), end_pos, r + 28)
+                pygame.draw.circle(screen, (255, 170, 0), end_pos, r)
+                pygame.draw.circle(screen, (255, 245, 160), end_pos, max(8, r - 42))
+                pygame.draw.circle(screen, (255, 255, 255), end_pos, max(5, r // 4))
+                shake_x = random.randint(-12, 12)
+                shake_y = random.randint(-12, 12)
+                shake_surf = pygame.Surface((WIDTH, HEIGHT))
+                shake_surf.blit(screen, (shake_x, shake_y))
+                screen.blit(shake_surf, (0, 0))
+                pygame.display.flip()
+                pygame.time.wait(28)
+
+            for _ in range(10):
+                explosions.append(Explosion(end_pos[0] + random.randint(-55, 55), end_pos[1] + random.randint(-55, 55), (255, 150, 0)))
+            dmg = 125
+        elif self.char['name'] == 'Goku Black':
+            import math
+            bg_snapshot = screen.copy()
+            center = (opponent.rect.centerx, opponent.rect.centery - 20)
+
+            for flash in range(5):
+                pygame.event.pump()
+                screen.blit(bg_snapshot, (0, 0))
+                self.draw()
+                opponent.draw()
+
+                aura_radius = 40 + flash * 18
+                pygame.draw.circle(screen, (90, 0, 140), center, aura_radius + 16)
+                pygame.draw.circle(screen, (220, 120, 255), center, aura_radius, 3)
+
+                gb_x = center[0] - 70 + flash * 4
+                gb_y = center[1] - 15 - flash * 2
+                pygame.draw.circle(screen, (40, 0, 70), (gb_x, gb_y), 20)
+                pygame.draw.rect(screen, (20, 0, 40), (gb_x - 14, gb_y + 8, 28, 44))
+                pygame.draw.line(screen, (255, 255, 255), (gb_x - 24, gb_y + 30), (gb_x + 18, gb_y + 30), 2)
+
+                z_x = center[0] + 70 - flash * 4
+                z_y = center[1] - 15 + flash * 2
+                pygame.draw.circle(screen, (40, 0, 70), (z_x, z_y), 22)
+                pygame.draw.rect(screen, (20, 0, 40), (z_x - 15, z_y + 8, 30, 46))
+                pygame.draw.line(screen, (255, 255, 255), (z_x - 20, z_y + 30), (z_x + 16, z_y + 30), 2)
+                pygame.draw.line(screen, (255, 255, 255), (z_x, z_y - 12), (z_x + 10, z_y - 30), 3)
+                pygame.draw.line(screen, (255, 255, 255), (z_x - 8, z_y - 12), (z_x - 16, z_y - 26), 2)
+                pygame.draw.line(screen, (255, 255, 255), (z_x + 6, z_y + 6), (z_x + 24, z_y + 18), 2)
+                pygame.draw.circle(screen, (255, 255, 255), (z_x + 8, z_y - 8), 4)
+                pygame.draw.circle(screen, (255, 255, 255), (z_x + 2, z_y + 12), 3)
+                pygame.draw.circle(screen, (255, 255, 255), (z_x - 10, z_y + 10), 3)
+
+                pygame.display.flip()
+                pygame.time.wait(35)
+
+            for ring in range(7):
+                pygame.event.pump()
+                screen.blit(bg_snapshot, (0, 0))
+                self.draw()
+                opponent.draw()
+
+                for i in range(10):
+                    radius = 24 + ring * 18 + (i % 2) * 6
+                    points = []
+                    for angle in range(0, 360, 36):
+                        rad = math.radians(angle)
+                        wobble = 10 if angle % 72 == 0 else -8
+                        points.append((center[0] + math.cos(rad) * (radius + wobble), center[1] + math.sin(rad) * (radius + wobble)))
+                    pygame.draw.polygon(screen, (130, 0, 220), points)
+                    pygame.draw.polygon(screen, (255, 255, 255), points, 2)
+
+                pygame.draw.circle(screen, (255, 255, 255), center, 18 + ring * 4)
+                pygame.draw.circle(screen, (150, 60, 255), center, 16 + ring * 4, 4)
+                pygame.draw.circle(screen, (80, 0, 140), center, 12 + ring * 4)
+
+                for _ in range(8):
+                    debris_x = center[0] + random.randint(-70, 70)
+                    debris_y = center[1] + random.randint(-70, 70)
+                    pygame.draw.circle(screen, (190, 90, 255), (debris_x, debris_y), 3)
+
+                pygame.display.flip()
+                pygame.time.wait(25)
+
+            dmg = 70
         else:
             color = self.color
             if self.char['name'] == 'Goku Black': color = (200, 0, 200)
@@ -970,6 +1258,65 @@ class Fighter:
                 
                 pygame.display.flip()
                 pygame.time.wait(40) # ~25 FPS for the animation
+        elif self.char['name'] in ['Vegito', 'Goku Black', 'Fused Zamasu']:
+            bg_snapshot = screen.copy()
+            original_rect = self.rect.copy()
+            teleport_pos = (opponent.rect.centerx - self.facing * 50, opponent.rect.centery - 10)
+            hand_pos = (self.rect.centerx + self.facing * 25, self.rect.centery - 10)
+            stab_end = (opponent.rect.centerx - self.facing * 18, opponent.rect.centery - 8)
+            tip_pos = (stab_end[0] + self.facing * 95, stab_end[1] + 2)
+            sword_color = (255, 220, 80) if self.char['name'] == 'Vegito' else (200, 150, 255)
+            core_color = (255, 255, 255) if self.char['name'] == 'Vegito' else (240, 220, 255)
+
+            for flash in range(4):
+                pygame.event.pump()
+                screen.blit(bg_snapshot, (0, 0))
+                self.draw()
+                opponent.draw()
+                pygame.draw.circle(screen, core_color, teleport_pos, 18 + flash * 10)
+                pygame.draw.circle(screen, sword_color, teleport_pos, 10 + flash * 8, 2)
+                pygame.display.flip()
+                pygame.time.wait(30)
+
+            self.rect.center = teleport_pos
+            hand_pos = (self.rect.centerx + self.facing * 24, self.rect.centery - 10)
+            for step in range(9):
+                pygame.event.pump()
+                screen.blit(bg_snapshot, (0, 0))
+                self.draw()
+                opponent.draw()
+
+                progress = step / 5.0
+                x = hand_pos[0] + (tip_pos[0] - hand_pos[0]) * progress
+                y = hand_pos[1] + (tip_pos[1] - hand_pos[1]) * progress
+                blade_tip = (int(x), int(y))
+                blade_base_left = (hand_pos[0] + self.facing * 10, hand_pos[1] - 10)
+                blade_base_right = (hand_pos[0] + self.facing * 10, hand_pos[1] + 10)
+                blade_points = [blade_base_left, blade_base_right, blade_tip]
+
+                pygame.draw.polygon(screen, core_color, blade_points)
+                pygame.draw.polygon(screen, sword_color, blade_points, 2)
+                pygame.draw.circle(screen, core_color, hand_pos, 10)
+                pygame.draw.circle(screen, sword_color, hand_pos, 6)
+                pygame.draw.circle(screen, core_color, blade_tip, 8)
+                pygame.draw.circle(screen, sword_color, blade_tip, 4)
+                pygame.display.flip()
+                pygame.time.wait(30)
+
+            for r in range(10, 110, 14):
+                pygame.event.pump()
+                screen.blit(bg_snapshot, (0, 0))
+                self.rect.center = teleport_pos
+                self.draw()
+                opponent.draw()
+                pygame.draw.circle(screen, core_color, stab_end, r)
+                pygame.draw.circle(screen, sword_color, stab_end, max(5, r - 12), 2)
+                pygame.display.flip()
+                pygame.time.wait(25)
+
+            self.rect = original_rect
+            dmg = 120 if self.char['name'] == 'Vegito' else 100
+            opponent.take_damage(dmg * mult, 35)
         elif self.char['name'] == 'Goku':
             bg_snapshot = screen.copy()
             start_pos = (self.rect.centerx, self.rect.centery)
@@ -1372,6 +1719,7 @@ def main():
                     if event.key == pygame.K_x:
                         if player.char['name'] == 'Goku' and TRANSFORMATIONS[player.trans_level]['name'] == 'SSJ4':
                             player.kamehameha_20x(ai, explosions)
+                    if event.key == pygame.K_t: player.t_attack(ai, explosions)
                     if event.key == pygame.K_SPACE: player.jump()
                     if event.key == pygame.K_UP:
                         player.up_press_count += 1

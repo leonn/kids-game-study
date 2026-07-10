@@ -1,4 +1,4 @@
-#!/home/leonn/study/venv/bin/python3
+#!/home/leonn/study/kids-game-study/venv/bin/python3
 # -*- coding: utf-8 -*-
 import re
 import sys
