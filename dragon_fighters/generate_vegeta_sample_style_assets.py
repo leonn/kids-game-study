@@ -28,6 +28,12 @@ GOLD_L = (255, 246, 110, 255)
 GOLD_S = (190, 130, 0, 255)
 CYAN = (58, 205, 255, 255)
 CYAN_S = (10, 120, 188, 255)
+BLUE_EVOLUTION = (35, 95, 220, 255)
+BLUE_EVOLUTION_S = (8, 35, 120, 255)
+BLUE_EVOLUTION_L = (125, 225, 255, 255)
+ULTRA_EGO = (150, 45, 220, 255)
+ULTRA_EGO_S = (70, 12, 120, 255)
+ULTRA_EGO_L = (225, 145, 255, 255)
 GOD = (225, 35, 50, 255)
 GOD_S = (130, 5, 20, 255)
 SSJ4 = (76, 15, 25, 255)
@@ -41,6 +47,8 @@ FORMS = {
     'ssj4': dict(hair=SSJ4, hair_s=SSJ4_S, eye=(255, 225, 42, 255), eye_outline=(230, 0, 0, 255), suit=(120, 50, 150, 255), suit_l=(160, 80, 200, 255), suit_s=(80, 20, 100, 255), armor=(210, 35, 18, 255), armor_s=(130, 5, 20, 255), strap=GOLD_S), # SSJ4 has red fur, dark pants
     'god': dict(hair=GOD, hair_s=GOD_S, hair_l=(255, 95, 90, 255), eye=(255, 80, 80, 255), suit=BLUE, suit_l=BLUE_L, suit_s=BLUE_S, armor=WHITE, armor_s=WHITE_S, strap=GOLD),
     'blue': dict(hair=CYAN, hair_s=CYAN_S, hair_l=(165, 245, 255, 255), eye=(160, 245, 255, 255), suit=BLUE, suit_l=BLUE_L, suit_s=BLUE_S, armor=WHITE, armor_s=WHITE_S, strap=GOLD),
+    'super_saiyan_blue_evolution': dict(hair=BLUE_EVOLUTION, hair_s=BLUE_EVOLUTION_S, hair_l=BLUE_EVOLUTION_L, eye=(180, 245, 255, 255), suit=BLUE, suit_l=BLUE_L, suit_s=BLUE_S, armor=WHITE, armor_s=WHITE_S, strap=GOLD),
+    'ultra_ego': dict(hair=ULTRA_EGO, hair_s=ULTRA_EGO_S, hair_l=ULTRA_EGO_L, eye=(255, 90, 180, 255), no_eyebrows=True, suit=BLUE, suit_l=BLUE_L, suit_s=BLUE_S, armor=WHITE, armor_s=WHITE_S, strap=GOLD),
 }
 
 STATES = {'idle': 2, 'attack': 1, 'damage': 1, 'fusion': 2, 'defense': 1, 'charge': 2}
@@ -113,9 +121,10 @@ def draw_face(s, form, yoff, state):
         block(s, (28, 19+yoff, 1, 2), form['eye'])
         block(s, (32, 19+yoff, 1, 2), form['eye'])
         
-        # Slanted angry eyebrows
-        poly(s, [(24, 16+yoff), (30, 18+yoff), (29, 19+yoff), (24, 17+yoff)], eb_color)
-        poly(s, [(31, 18+yoff), (37, 16+yoff), (37, 17+yoff), (32, 19+yoff)], eb_color)
+        # Ultra Ego has no eyebrows; other forms keep Vegeta's angry eyebrows.
+        if not form.get('no_eyebrows'):
+            poly(s, [(24, 16+yoff), (30, 18+yoff), (29, 19+yoff), (24, 17+yoff)], eb_color)
+            poly(s, [(31, 18+yoff), (37, 16+yoff), (37, 17+yoff), (32, 19+yoff)], eb_color)
 
     # Mouth: smirk or open screaming mouth
     if state == 'charge':
@@ -205,6 +214,10 @@ def draw_tail_or_aura(form_name, s, form, state, frame):
             pygame.draw.lines(s, (*color[:3], 150), True, pts, 1)
         if frame == 1:
             block(s, (5,22,2,2), WHITE); block(s, (41,17,2,2), WHITE); block(s, (24,5,2,2), WHITE)
+    if form_name == 'super_saiyan_blue_evolution' and frame == 1:
+        # Small white pixels make the light and dark blue hair sparkle.
+        for x, y in [(8, 5), (40, 8), (6, 25), (42, 29), (24, 1)]:
+            block(s, (x, y, 2, 2), WHITE)
 
 def draw_sprite(form_name, state, frame):
     form = FORMS[form_name]

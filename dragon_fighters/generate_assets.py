@@ -9,7 +9,7 @@ PLAYER_SIZE = 80
 PIXEL_SIZE = 40 # 40x40 internal resolution
 
 TRANSFORMATIONS = [
-    'Base', 'SSJ', 'SSJ2', 'SSJ3', 'SSJ4', 'God', 'Blue', 'Rose', 'SSJ3 Rose', 'Zamasu Damaged', 'Huge Zamasu', 'Ultimate', 'Beast', 'Golden', 'Black', 'Super Baby 1', 'Super Baby 2', 'Golden Ape', 'Orange Piccolo', 'Huge Orange Piccolo', 'Legendary Bizzar Mode'
+    'Base', 'SSJ', 'SSJ2', 'SSJ3', 'SSJ4', 'God', 'Blue', 'Super Saiyan Blue Evolution', 'Ultra Ego', 'Rose', 'SSJ3 Rose', 'Zamasu Damaged', 'Huge Zamasu', 'Ultimate', 'Beast', 'Golden', 'Black', 'Half Power', 'Full Power', 'Super Baby 1', 'Super Baby 2', 'Golden Ape', 'Orange Piccolo', 'Huge Orange Piccolo', 'Legendary Bizzar Mode'
 ]
 
 # High Detail DBZ Palette
@@ -782,36 +782,37 @@ def draw_baby(surf, trans, state, frame):
         pygame.draw.rect(surf, c2, (8, 20+breathe, 6, 4))
         pygame.draw.rect(surf, c2, (26, 20+breathe, 6, 4))
 
-def draw_super_17(surf, trans, state, frame):
+def draw_jiren(surf, trans, state, frame):
     off_y = 1 if (state == 'idle' and frame == 1) else 0
     if state == 'damage': off_y = -2
     breathe = 1 if (state == 'idle' and frame == 1) else 0
 
-    c_skin = (240, 240, 245)
-    h_c = P['black']  # Hair remains black in all transformations
+    c_skin = (210, 95, 90)
+    h_c = (210, 190, 235)
 
-    # Main long straight hair block behind the head
-    pygame.draw.rect(surf, h_c, (11, 10+off_y, 18, 24))
+    # Jiren has a fully light-purple, round head.
+    pygame.draw.ellipse(surf, h_c, (11, 8+off_y, 18, 18))
 
-    # Face
-    pygame.draw.rect(surf, c_skin, (15, 12+off_y, 10, 10))
-    # Straight hair framing strands
-    pygame.draw.rect(surf, h_c, (14, 12+off_y, 2, 10))
-    pygame.draw.rect(surf, h_c, (24, 12+off_y, 2, 10))
-
-    e_c = (0, 200, 255)
-    if state == 'damage': e_c = (200, 0, 0)
+    e_c = (0, 0, 0)
     pygame.draw.rect(surf, e_c, (17, 15+off_y, 2, 2))
     pygame.draw.rect(surf, e_c, (21, 15+off_y, 2, 2))
 
-    c_jumpsuit = (40, 40, 40)
-    c_vest = (220, 180, 0)
-    c_wrist = (0, 150, 200)
+    c_jumpsuit = (55, 25, 35)
+    c_vest = (180, 40, 35)
+    c_wrist = (235, 235, 235)
 
-    pygame.draw.rect(surf, c_jumpsuit, (10, 22 + breathe, 20, 14 - breathe))
-    pygame.draw.rect(surf, c_vest, (10, 22 + breathe, 4, 10))
-    pygame.draw.rect(surf, c_vest, (26, 22 + breathe, 4, 10))
-    pygame.draw.rect(surf, c_vest, (10, 30 + breathe, 20, 4))
+    if trans == 'Full Power':
+        # The shirt is torn away, leaving the chest exposed with ragged vest pieces.
+        pygame.draw.polygon(surf, c_skin, [(10, 22 + breathe), (30, 22 + breathe), (28, 34), (12, 34)])
+        pygame.draw.polygon(surf, c_vest, [(10, 22 + breathe), (14, 22 + breathe), (13, 29), (10, 27)])
+        pygame.draw.polygon(surf, c_vest, [(26, 22 + breathe), (30, 22 + breathe), (30, 27), (27, 29)])
+        pygame.draw.polygon(surf, c_vest, [(12, 31), (17, 32), (15, 35), (11, 34)])
+        pygame.draw.polygon(surf, c_vest, [(23, 32), (28, 31), (29, 34), (25, 35)])
+    else:
+        pygame.draw.rect(surf, c_jumpsuit, (10, 22 + breathe, 20, 14 - breathe))
+        pygame.draw.rect(surf, c_vest, (10, 22 + breathe, 4, 10))
+        pygame.draw.rect(surf, c_vest, (26, 22 + breathe, 4, 10))
+        pygame.draw.rect(surf, c_vest, (10, 30 + breathe, 20, 4))
 
     if state == 'attack':
         pygame.draw.rect(surf, c_jumpsuit, (25, 24, 15, 6))
@@ -896,7 +897,7 @@ def save_sprites():
         ('Fused Zamasu', draw_fused_zamasu),
         ('Majin Buu', draw_majin_buu), ('Piccolo', draw_piccolo),
         ('Freeza', draw_freeza), ('Broly', draw_broly), ('Gohan', draw_gohan),
-        ('Baby', draw_baby), ('Super 17', draw_super_17)
+        ('Baby', draw_baby), ('Jiren', draw_jiren)
     ]
     states = { 'idle': 2, 'attack': 1, 'damage': 1, 'fusion': 2, 'defense': 1, 'charge': 2, 'punch': 1, 'kick': 1 }
     
@@ -916,8 +917,8 @@ def save_sprites():
                 if trans not in ['Base', 'Super Baby 1', 'Super Baby 2', 'Golden Ape']: continue
             elif name == 'Broly':
                 if trans not in ['Base', 'SSJ', 'SSJ2', 'Legendary Bizzar Mode']: continue
-            elif name == 'Super 17':
-                if trans not in ['Base', 'Golden', 'Black']: continue
+            elif name == 'Jiren':
+                if trans not in ['Base', 'Half Power', 'Full Power']: continue
             elif name in ['Majin Buu', 'Piccolo']:
                 if name == 'Piccolo':
                     if trans not in ['Base', 'Orange Piccolo', 'Huge Orange Piccolo']: continue
